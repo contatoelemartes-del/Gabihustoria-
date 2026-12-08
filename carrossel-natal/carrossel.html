@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrossel Natal – Antes e Depois</title>
+<style>
+  @font-face { font-family: "Playfair"; src: url("fonts/Playfair.ttf"); font-weight: 400 900; }
+  @font-face { font-family: "Playfair"; src: url("fonts/Playfair-Italic.ttf"); font-weight: 400 900; font-style: italic; }
+  :root {
+    --verde: #0f3b2a; --verde2: #17543b; --vermelho: #b3121f; --dourado: #d8b25a; --creme: #fbf5e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #222; font-family: "Inter", sans-serif; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
+  .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; flex: none; }
+  .serif { font-family: "Playfair", serif; }
+
+  /* moldura dourada comum */
+  .frame { position: absolute; inset: 36px; border: 2px solid rgba(216,178,90,.75); border-radius: 18px; pointer-events: none; z-index: 5; }
+  .counter { position: absolute; right: 70px; top: 66px; z-index: 6; color: var(--creme); font: 600 24px Inter; letter-spacing: .12em; opacity: .85; }
+  .handle { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center; z-index: 6; color: var(--creme); font: 600 28px Inter; letter-spacing: .06em; }
+
+  /* 1. CAPA */
+  .capa { background: var(--verde); }
+  .capa .metade { position: absolute; top: 0; bottom: 0; width: 50%; background-size: cover; background-position: center; }
+  .capa .esq { left: 0; filter: saturate(.85) brightness(.8); }
+  .capa .dir { right: 0; }
+  .capa .divisor { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; margin-left: -4px; background: var(--dourado); z-index: 2; box-shadow: 0 0 30px rgba(0,0,0,.5); }
+  .capa .tag { position: absolute; top: 120px; z-index: 3; background: rgba(15,59,42,.92); color: var(--creme); font: 800 30px Inter; letter-spacing: .25em; padding: 16px 28px; border-radius: 999px; border: 2px solid var(--dourado); }
+  .capa .tag.a { left: 90px; } .capa .tag.d { right: 90px; background: var(--vermelho); }
+  .capa .painel { position: absolute; left: 0; right: 0; bottom: 0; height: 640px; z-index: 3;
+    background: linear-gradient(180deg, rgba(15,59,42,0) 0%, rgba(15,59,42,.88) 30%, var(--verde) 55%); }
+  .capa .titulo { position: absolute; left: 80px; right: 80px; bottom: 175px; z-index: 4; color: var(--creme); text-align: center; }
+  .capa .kicker { font: 700 28px Inter; letter-spacing: .3em; color: var(--dourado); margin-bottom: 22px; }
+  .capa h1 { font-family: "Playfair"; font-weight: 800; font-size: 104px; line-height: .98; }
+  .capa h1 em { color: var(--dourado); font-style: italic; font-weight: 700; }
+  .capa .sub { margin-top: 26px; font: 500 34px Inter; opacity: .92; }
+  .capa .arrasta { position: absolute; right: 80px; bottom: 80px; z-index: 6; color: var(--dourado); font: 700 26px Inter; letter-spacing: .14em; }
+
+  /* 2 e 3. ANTES / DEPOIS */
+  .foto { background: var(--creme); }
+  .foto .img { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .foto .sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 58%, rgba(0,0,0,.82) 100%); }
+  .foto .selo { position: absolute; left: 80px; top: 86px; z-index: 6; color: #fff; font: 800 34px Inter; letter-spacing: .3em; padding: 18px 34px; border-radius: 999px; }
+  .antes .selo { background: var(--verde); border: 2px solid var(--dourado); }
+  .depois .selo { background: var(--vermelho); border: 2px solid var(--dourado); }
+  .foto .legenda { position: absolute; left: 80px; right: 80px; bottom: 140px; z-index: 6; color: #fff; }
+  .foto .legenda h2 { font-family: "Playfair"; font-weight: 700; font-size: 72px; line-height: 1.04; }
+  .foto .legenda h2 em { color: var(--dourado); }
+  .foto .legenda p { margin-top: 18px; font: 500 32px Inter; opacity: .92; line-height: 1.35; }
+  .depois .ia { position: absolute; right: 80px; top: 92px; z-index: 6; background: rgba(255,255,255,.92); color: var(--verde); font: 700 24px Inter; padding: 12px 22px; border-radius: 12px; letter-spacing: .04em; }
+  .placeholder { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #c9c2b2 0 40px, #d6d0c1 40px 80px); color: #5a5446; font: 700 40px Inter; text-align: center; }
+
+  /* 4. FINAL */
+  .final { background: radial-gradient(120% 90% at 50% 0%, var(--verde2) 0%, var(--verde) 60%, #0a2a1e 100%); color: var(--creme); }
+  .final .faixa { position: absolute; left: 0; right: 0; top: 0; height: 420px; background-size: cover; background-position: center 35%; }
+  .final .faixa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,59,42,.1) 0%, rgba(15,59,42,.6) 60%, var(--verde) 100%); }
+  .final .conteudo { position: absolute; left: 90px; right: 90px; top: 400px; text-align: center; }
+  .final .kicker { font: 700 28px Inter; letter-spacing: .3em; color: var(--dourado); }
+  .final h2 { font-family: "Playfair"; font-weight: 800; font-size: 86px; line-height: 1.02; margin-top: 24px; }
+  .final h2 em { color: var(--dourado); font-style: italic; font-weight: 700; }
+  .final p { font: 500 34px Inter; line-height: 1.4; margin-top: 30px; opacity: .92; }
+  .final .loja { margin: 54px auto 0; display: inline-block; background: var(--vermelho); border: 3px solid var(--dourado); border-radius: 22px; padding: 30px 54px; }
+  .final .loja .nome { font-family: "Playfair"; font-weight: 800; font-size: 58px; line-height: 1.05; }
+  .final .loja .arroba { margin-top: 10px; font: 700 34px Inter; color: var(--creme); opacity: .95; }
+  .final .cta { margin-top: 44px; font: 800 32px Inter; letter-spacing: .14em; color: var(--dourado); }
+</style>
+</head>
+<body>
+
+<!-- 1. CAPA -->
+<section class="slide capa" id="s1">
+  <div class="metade esq" style="background-image:url('antes-tecidos-original.jpg')"></div>
+  <div class="metade dir" data-depois-bg></div>
+  <div class="divisor"></div>
+  <div class="tag a">ANTES</div>
+  <div class="tag d">DEPOIS</div>
+  <div class="painel"></div>
+  <div class="titulo">
+    <div class="kicker">ESPECIAL DE NATAL</div>
+    <h1>Do rolo de tecido<br>à <em>mesa da ceia</em></h1>
+    <div class="sub">Veja a transformação →</div>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<!-- 2. ANTES -->
+<section class="slide foto antes" id="s2">
+  <div class="img" style="background-image:url('antes-tecidos-original.jpg')"></div>
+  <div class="sombra"></div>
+  <div class="selo">ANTES</div>
+  <div class="legenda">
+    <h2>Rolos de tecido<br>de Natal <em>na loja</em></h2>
+    <p>Repare na estampa de poinsétia branca com xadrez vermelho (o terceiro rolo).</p>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<!-- 3. DEPOIS -->
+<section class="slide foto depois" id="s3">
+  <div class="img" data-depois-bg></div>
+  <div class="sombra"></div>
+  <div class="selo">DEPOIS</div>
+  <div class="ia">✨ Imagem criada com IA</div>
+  <div class="legenda">
+    <h2>O mesmo tecido,<br>virando <em>toalha de ceia</em></h2>
+    <p>Poinsétia branca com xadrez vermelho: elegante, clássica e pronta para o Natal.</p>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<!-- 4. FINAL -->
+<section class="slide final" id="s4">
+  <div class="faixa" style="background-image:url('antes-tecidos-original.jpg')"></div>
+  <div class="conteudo">
+    <div class="kicker">SUA CEIA, DO SEU JEITO</div>
+    <h2>Escolha o tecido da<br>sua <em>mesa de Natal</em></h2>
+    <p>Toalhas, caminhos de mesa, guardanapos e muito mais.<br>Estampas natalinas vendidas por metro.</p>
+    <div class="loja">
+      <div class="nome" data-loja>NOME DA LOJA</div>
+      <div class="arroba" data-arroba>@perfil</div>
+    </div>
+    <div class="cta">VENHA NOS VISITAR ✨</div>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<script>
+  // Configuração: preenchida pelo render.mjs (ou edite aqui)
+  const CONFIG = window.CONFIG || { loja: "NOME DA LOJA", arroba: "@perfil", depois: "depois-mesa-ceia.jpg" };
+  document.querySelectorAll("[data-loja]").forEach(e => e.textContent = CONFIG.loja);
+  document.querySelectorAll("[data-arroba]").forEach(e => e.textContent = CONFIG.arroba);
+  const img = new Image();
+  img.onload = () => document.querySelectorAll("[data-depois-bg]").forEach(e => e.style.backgroundImage = `url('${CONFIG.depois}')`);
+  img.onerror = () => document.querySelectorAll("[data-depois-bg]").forEach(e => e.innerHTML = '<div class="placeholder">imagem do DEPOIS<br>(gerando com IA)</div>');
+  img.src = CONFIG.depois;
+</script>
+</body>
+</html>
