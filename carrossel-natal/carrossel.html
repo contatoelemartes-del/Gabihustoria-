@@ -21,20 +21,18 @@
 
   /* 1. CAPA */
   .capa { background: var(--verde); }
-  .capa .metade { position: absolute; top: 0; bottom: 0; width: 50%; background-size: cover; background-position: center; }
-  .capa .esq { left: 0; filter: saturate(.85) brightness(.8); }
-  .capa .dir { right: 0; }
-  .capa .divisor { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; margin-left: -4px; background: var(--dourado); z-index: 2; box-shadow: 0 0 30px rgba(0,0,0,.5); }
-  .capa .tag { position: absolute; top: 120px; z-index: 3; background: rgba(15,59,42,.92); color: var(--creme); font: 800 30px Inter; letter-spacing: .25em; padding: 16px 28px; border-radius: 999px; border: 2px solid var(--dourado); }
-  .capa .tag.a { left: 90px; } .capa .tag.d { right: 90px; background: var(--vermelho); }
-  .capa .painel { position: absolute; left: 0; right: 0; bottom: 0; height: 640px; z-index: 3;
-    background: linear-gradient(180deg, rgba(15,59,42,0) 0%, rgba(15,59,42,.88) 30%, var(--verde) 55%); }
-  .capa .titulo { position: absolute; left: 80px; right: 80px; bottom: 175px; z-index: 4; color: var(--creme); text-align: center; }
-  .capa .kicker { font: 700 28px Inter; letter-spacing: .3em; color: var(--dourado); margin-bottom: 22px; }
-  .capa h1 { font-family: "Playfair"; font-weight: 800; font-size: 104px; line-height: .98; }
+  .capa .metade { position: absolute; left: 0; right: 0; height: 480px; background-size: cover; }
+  .capa .cima { top: 0; background-position: center 30%; }
+  .capa .baixo { bottom: 0; background-position: center 70%; }
+  .capa .tag { position: absolute; left: 80px; z-index: 3; color: var(--creme); font: 800 28px Inter; letter-spacing: .25em; padding: 14px 26px; border-radius: 999px; border: 2px solid var(--dourado); }
+  .capa .tag.a { top: 80px; background: var(--verde); }
+  .capa .tag.d { bottom: 80px; background: var(--vermelho); }
+  .capa .faixa-titulo { position: absolute; left: 0; right: 0; top: 480px; height: 390px; z-index: 2; background: var(--verde);
+    border-top: 6px solid var(--dourado); border-bottom: 6px solid var(--dourado); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--creme); }
+  .capa .kicker { font: 700 26px Inter; letter-spacing: .3em; color: var(--dourado); margin-bottom: 18px; }
+  .capa h1 { font-family: "Playfair"; font-weight: 800; font-size: 92px; line-height: 1; }
   .capa h1 em { color: var(--dourado); font-style: italic; font-weight: 700; }
-  .capa .sub { margin-top: 26px; font: 500 34px Inter; opacity: .92; }
-  .capa .arrasta { position: absolute; right: 80px; bottom: 80px; z-index: 6; color: var(--dourado); font: 700 26px Inter; letter-spacing: .14em; }
+  .capa .sub { margin-top: 20px; font: 500 30px Inter; opacity: .92; }
 
   /* 2 e 3. ANTES / DEPOIS */
   .foto { background: var(--creme); }
@@ -50,6 +48,23 @@
   .depois .ia { position: absolute; right: 80px; top: 92px; z-index: 6; background: rgba(255,255,255,.92); color: var(--verde); font: 700 24px Inter; padding: 12px 22px; border-radius: 12px; letter-spacing: .04em; }
   .placeholder { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #c9c2b2 0 40px, #d6d0c1 40px 80px); color: #5a5446; font: 700 40px Inter; text-align: center; }
 
+  /* 3. DEPOIS */
+  .depois2 { background: var(--verde); color: var(--creme); }
+  .depois2 .selo { position: absolute; left: 80px; top: 86px; color: #fff; font: 800 34px Inter; letter-spacing: .3em; padding: 18px 34px; border-radius: 999px; background: var(--vermelho); border: 2px solid var(--dourado); }
+  .depois2 .ia { position: absolute; right: 80px; top: 96px; background: rgba(251,245,232,.95); color: var(--verde); font: 700 24px Inter; padding: 12px 22px; border-radius: 12px; }
+  .depois2 .titulo { position: absolute; left: 80px; right: 80px; top: 200px; }
+  .depois2 h2 { font-family: "Playfair"; font-weight: 700; font-size: 74px; line-height: 1.04; }
+  .depois2 h2 em { color: var(--dourado); }
+  .depois2 .foto-mesa { position: absolute; left: 0; right: 0; top: 410px; height: 608px; background-size: cover; background-position: center;
+    border-top: 5px solid var(--dourado); border-bottom: 5px solid var(--dourado); }
+  .depois2 .comparacao { position: absolute; left: 80px; right: 80px; top: 1060px; display: flex; align-items: center; gap: 22px; }
+  .depois2 .amostra { display: flex; flex-direction: column; align-items: center; gap: 10px; font: 600 22px Inter; }
+  .depois2 .q { width: 170px; height: 170px; border-radius: 18px; border: 3px solid var(--dourado); background-size: 170px auto; background-position: 50% 52%; }
+  .depois2 .q2 { background-size: 900px auto; background-position: 41% 88%; }
+  .depois2 .seta { font: 700 44px Inter; color: var(--dourado); margin-bottom: 34px; }
+  .depois2 .comparacao p { flex: 1; margin-left: 14px; margin-bottom: 34px; font: 500 28px Inter; line-height: 1.4; }
+  .depois2 .comparacao p b { color: var(--dourado); }
+
   /* 4. FINAL */
   .final { background: radial-gradient(120% 90% at 50% 0%, var(--verde2) 0%, var(--verde) 60%, #0a2a1e 100%); color: var(--creme); }
   .final .faixa { position: absolute; left: 0; right: 0; top: 0; height: 420px; background-size: cover; background-position: center 35%; }
@@ -62,6 +77,7 @@
   .final .loja { margin: 54px auto 0; display: inline-block; background: var(--vermelho); border: 3px solid var(--dourado); border-radius: 22px; padding: 30px 54px; }
   .final .loja .nome { font-family: "Playfair"; font-weight: 800; font-size: 58px; line-height: 1.05; }
   .final .loja .arroba { margin-top: 10px; font: 700 34px Inter; color: var(--creme); opacity: .95; }
+  .final .envio { margin-top: 18px; font: 500 28px Inter; opacity: .85; }
   .final .cta { margin-top: 44px; font: 800 32px Inter; letter-spacing: .14em; color: var(--dourado); }
 </style>
 </head>
@@ -69,16 +85,14 @@
 
 <!-- 1. CAPA -->
 <section class="slide capa" id="s1">
-  <div class="metade esq" style="background-image:url('antes-tecidos-original.jpg')"></div>
-  <div class="metade dir" data-depois-bg></div>
-  <div class="divisor"></div>
+  <div class="metade cima" style="background-image:url('antes-tecidos-original.jpg')"></div>
+  <div class="metade baixo" data-depois-bg></div>
   <div class="tag a">ANTES</div>
   <div class="tag d">DEPOIS</div>
-  <div class="painel"></div>
-  <div class="titulo">
-    <div class="kicker">ESPECIAL DE NATAL</div>
+  <div class="faixa-titulo">
+    <div class="kicker">ESPECIAL DE NATAL · FEITO COM IA</div>
     <h1>Do rolo de tecido<br>à <em>mesa da ceia</em></h1>
-    <div class="sub">Veja a transformação →</div>
+    <div class="sub">Arraste para ver a transformação →</div>
   </div>
   <div class="frame"></div>
 </section>
@@ -96,14 +110,18 @@
 </section>
 
 <!-- 3. DEPOIS -->
-<section class="slide foto depois" id="s3">
-  <div class="img" data-depois-bg></div>
-  <div class="sombra"></div>
+<section class="slide depois2" id="s3">
   <div class="selo">DEPOIS</div>
   <div class="ia">✨ Imagem criada com IA</div>
-  <div class="legenda">
+  <div class="titulo">
     <h2>O mesmo tecido,<br>virando <em>toalha de ceia</em></h2>
-    <p>Poinsétia branca com xadrez vermelho: elegante, clássica e pronta para o Natal.</p>
+  </div>
+  <div class="foto-mesa" data-depois-bg></div>
+  <div class="comparacao">
+    <div class="amostra"><div class="q" style="background-image:url('referencia-poinsetia-xadrez.jpg')"></div><span>Tecido na loja</span></div>
+    <div class="seta">→</div>
+    <div class="amostra"><div class="q q2" data-depois-bg></div><span>Na mesa</span></div>
+    <p>Poinsétia branca com xadrez vermelho:<br><b>a estampa fiel ao tecido real.</b></p>
   </div>
   <div class="frame"></div>
 </section>
@@ -114,12 +132,13 @@
   <div class="conteudo">
     <div class="kicker">SUA CEIA, DO SEU JEITO</div>
     <h2>Escolha o tecido da<br>sua <em>mesa de Natal</em></h2>
-    <p>Toalhas, caminhos de mesa, guardanapos e muito mais.<br>Estampas natalinas vendidas por metro.</p>
+    <p>Toalhas, caminhos de mesa e guardanapos<br>com as estampas natalinas que você viu aqui.</p>
     <div class="loja">
       <div class="nome" data-loja>NOME DA LOJA</div>
       <div class="arroba" data-arroba>@perfil</div>
     </div>
     <div class="cta">VENHA NOS VISITAR ✨</div>
+    <div class="envio">📦 Enviamos para todo o Brasil · chame no WhatsApp</div>
   </div>
   <div class="frame"></div>
 </section>
