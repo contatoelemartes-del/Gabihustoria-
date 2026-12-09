@@ -251,11 +251,11 @@ function snow(t, n = 150, seed = 5) {
 // ---------- legendas (palavra por palavra, tempos vindos da narração) ----------
 const HL = new Set(["2006", "SEIS", "LAMA", "ONZE", "APANHOU", "PROMESSA", "VINTE", "CUMPRE"]);
 const LINES = [
-  { at: 1.0, end: 4.4, chunks: [[["Governador", .08], ["Valadares,", .76]], [["2006.", 1.96]]] },
-  { at: 7.5, end: 10.6, chunks: [[["Ela", .08], ["tinha", .36], ["seis", .72], ["anos", 1.12]], [["quando", 1.52], ["caiu", 1.84], ["na", 2.08], ["lama.", 2.24]]] },
-  { at: 15.5, end: 19.0, chunks: [[["Ele", .08], ["tinha", .32], ["onze...", .72]], [["quando", 1.68], ["apanhou", 1.96]], [["no", 2.28], ["lugar", 2.4], ["dela.", 2.72]]] },
-  { at: 31.5, end: 34.9, chunks: [[["Naquele", .16], ["dia...", .64]], [["ele", 1.64], ["fez", 1.84], ["uma", 2.08], ["promessa.", 2.24]]] },
-  { at: 37.0, end: 41.3, chunks: [[["Vinte", .24], ["anos", .8], ["depois...", 1.12]], [["ele", 2.4], ["ainda", 2.64], ["cumpre.", 3.04]]] },
+  { at: 1.0, end: 4.4, chunks: [[["Governador", 0], ["Valadares,", .72]], [["2006.", 2.04]]] },
+  { at: 7.5, end: 10.8, chunks: [[["Ela", 0], ["tinha", .24], ["seis", .72], ["anos", 1.2]], [["quando", 1.6], ["caiu", 1.84], ["na", 2.16], ["lama.", 2.44]]] },
+  { at: 15.5, end: 19.2, chunks: [[["Ele", 0], ["tinha", .32], ["onze...", .8]], [["quando", 1.72], ["apanhou", 2.0]], [["no", 2.36], ["lugar", 2.44], ["dela.", 2.8]]] },
+  { at: 31.5, end: 34.9, chunks: [[["Naquele", 0], ["dia...", .64]], [["ele", 1.56], ["fez", 1.76], ["uma", 2.0], ["promessa.", 2.16]]] },
+  { at: 37.0, end: 41.3, chunks: [[["Vinte", 0], ["anos", .56], ["depois...", .92]], [["ele", 2.4], ["ainda", 2.64], ["cumpre.", 3.04]]] },
 ];
 function captions(t, y = 1200) {
   for (const L of LINES) {
@@ -308,14 +308,14 @@ const SCENES = [
     const z = 1 + .04 * ease(lt / 8);
     return g(`<g filter="url(#blur2)">${g(street(), "translate(540,1500) scale(1.6) translate(-540,-1400)")}</g>
       <rect x="0" y="0" width="1080" height="1920" fill="#000" opacity=".12"/>` +
-      g(girlSit({ mood: t > 26.1 ? "smile" : "serious", lookX: 7, noFlip: true }), `translate(280,2050) scale(2.5)`) +
-      g(boySit({ mood: t > 26.3 ? "soft" : "grumpy", bruise: true, ...look }), `translate(770,2080) scale(2.4)`) +
+      g(girlSit({ mood: t > 26.46 ? "smile" : "serious", lookX: 7, noFlip: true }), `translate(280,2050) scale(2.5)`) +
+      g(boySit({ mood: t > 26.7 ? "soft" : "grumpy", bruise: true, ...look }), `translate(770,2080) scale(2.4)`) +
       `<path d="M400,1670 Q${hx - 40},${hy + 120} ${hx},${hy}" stroke="${C.skinGirl}" stroke-width="44" fill="none" stroke-linecap="round"/>
        <circle cx="${hx}" cy="${hy}" r="32" fill="${C.skinGirl}"/>` + flipflop(hx + 40, hy - 26, 2.6, -18),
       `translate(540,1200) scale(${z}) translate(-540,-1200)`) +
       bubble(300, 620, "DOEU?", prog(t, 23.66, 23.9), 1) +
-      bubble(790, 700, "NÃO.", prog(t, 25.18, 25.4), -1) +
-      bubble(330, 360, "MENTIROSO.", prog(t, 26.1, 26.35), 1);
+      bubble(790, 700, "NÃO.", prog(t, 25.26, 25.48), -1) +
+      bubble(330, 360, "MENTIROSO.", prog(t, 26.46, 26.7), 1);
   }],
   [30, 36, (t) => { // 5. a foto da câmera descartável
     const lt = t - 30, drop = easeOut(prog(lt, 0, .7)), z = 1 + .03 * lt / 6;
