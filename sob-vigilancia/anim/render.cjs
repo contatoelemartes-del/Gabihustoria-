@@ -26,16 +26,26 @@ const previewIdx = args.indexOf("--preview");
 
   const out = args[0] || path.join(__dirname, "..", "sob-vigilancia-tiktok.mp4");
   const dir = path.join(__dirname, "..", "audio");
-  const starts = [1000, 7500, 15500, 23500, 31500, 37000];
-  const afilter = starts.map((s, i) => `[${i + 1}:a]adelay=${s}|${s}[a${i}]`).join(";") +
-    ";" + starts.map((_, i) => `[a${i}]`).join("") + "amix=inputs=6:normalize=0,apad[aout]";
+  // [arquivo, início em segundos, volume]
+  const W = t => ["sfx-whoosh.mp3", t - .3, .55], P = t => ["sfx-pop.mp3", t, .6];
+  const clips = [
+    ["musica.mp3", 0, .22],
+    ["gancho.mp3", .1, 1.15], ["n1.mp3", 6.17, 1.15], ["n2.mp3", 10.44, 1.15], ["n3.mp3", 15.63, 1.15],
+    ["n4.mp3", 21.4, 1.15], ["n5.mp3", 28.1, 1.15], ["n6.mp3", 32.6, 1.15], ["chamada.mp3", 38.4, 1.15],
+    ["sfx-rebobinar.mp3", 4.6, .6], W(5.5), W(9.5), W(14.5), W(20.5), W(31.6),
+    ["sfx-camera.mp3", 26.5, .7], ["sfx-impacto.mp3", 37.2, .9],
+    P(6.77), P(10.56), P(15.78), P(21.56), P(23.16), P(24.36), P(29.0), P(32.2), P(39.2),
+  ];
+  const afilter = clips.map(([f, t, v], i) => `[${i + 1}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)},volume=${v}[a${i}]`).join(";") +
+    ";" + clips.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${clips.length}:normalize=0,afade=t=out:st=42.3:d=1.2,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,apad[aout]`;
+  const DUR = 43.5;
   const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
-    ...[1, 2, 3, 4, 5, 6].flatMap(i => ["-i", path.join(dir, `n${i}.mp3`)]),
-    "-filter_complex", afilter, "-map", "0:v", "-map", "[aout]", "-t", "45",
+    ...clips.flatMap(([f]) => ["-i", path.join(dir, f)]),
+    "-filter_complex", afilter, "-map", "0:v", "-map", "[aout]", "-t", String(DUR),
     "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
 
-  const total = 45 * FPS;
+  const total = Math.round(DUR * FPS);
   for (let f = 0; f < total; f++) {
     await page.evaluate(t => render(t), f / FPS);
     const buf = await page.screenshot({ type: "jpeg", quality: 92 });
