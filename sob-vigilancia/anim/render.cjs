@@ -30,15 +30,16 @@ const previewIdx = args.indexOf("--preview");
   const W = t => ["sfx-whoosh.mp3", t - .3, .55], P = t => ["sfx-pop.mp3", t, .6];
   const clips = [
     ["musica.mp3", 0, .22],
-    ["gancho.mp3", .1, 1.15], ["n1.mp3", 6.17, 1.15], ["n2.mp3", 10.44, 1.15], ["n3.mp3", 15.63, 1.15],
-    ["n4.mp3", 21.4, 1.15], ["n5.mp3", 28.1, 1.15], ["n6.mp3", 32.6, 1.15], ["chamada.mp3", 38.4, 1.15],
-    ["sfx-rebobinar.mp3", 4.6, .6], W(5.5), W(9.5), W(14.5), W(20.5), W(31.6),
-    ["sfx-camera.mp3", 26.5, .7], ["sfx-impacto.mp3", 37.2, .9],
-    P(6.77), P(10.56), P(15.78), P(21.56), P(23.16), P(24.36), P(29.0), P(32.2), P(39.2),
+    ["abertura.mp3", .15, 1.15], ["n1.mp3", 5.4, 1.15], ["n2.mp3", 9.7, 1.15], ["n3.mp3", 13.8, 1.15],
+    ["n4.mp3", 21.3, 1.15], ["n5.mp3", 27.6, 1.15], ["promessa.mp3", 30.8, 1.2], ["n6.mp3", 34.4, 1.15], ["chamada.mp3", 41.2, 1.15],
+    W(9.0), W(13.4), W(18.2), W(20.4), W(33.6),
+    ["sfx-splash.mp3", 10.15, .7], ["sfx-soco.mp3", 15.78, .9],
+    ["sfx-camera.mp3", 26.1, .7], ["sfx-impacto.mp3", 40.0, .9],
+    P(5.4), P(9.7), P(13.8), P(21.46), P(23.06), P(24.26), P(29.2), P(34.2), P(35.4), P(42.0),
   ];
   const afilter = clips.map(([f, t, v], i) => `[${i + 1}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)},volume=${v}[a${i}]`).join(";") +
-    ";" + clips.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${clips.length}:normalize=0,afade=t=out:st=42.3:d=1.2,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,apad[aout]`;
-  const DUR = 43.5;
+    ";" + clips.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${clips.length}:normalize=0,afade=t=out:st=45.3:d=1.2,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,apad[aout]`;
+  const DUR = 46.5;
   const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
     ...clips.flatMap(([f]) => ["-i", path.join(dir, f)]),
     "-filter_complex", afilter, "-map", "0:v", "-map", "[aout]", "-t", String(DUR),
