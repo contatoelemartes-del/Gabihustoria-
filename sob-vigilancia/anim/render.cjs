@@ -1,17 +1,20 @@
-// Renderiza a animação em vídeo: node render.cjs [saida.mp4] [--preview t1,t2,...]
-// Sem --preview, grava todos os quadros (30 fps) e junta com a narração via ffmpeg.
+// Renderiza uma animação em vídeo (30 fps, 1080x1920) e mixa a trilha definida na própria página.
+//   node render.cjs [pagina.html] [saida.mp4]
+//   node render.cjs [pagina.html] --preview t1,t2,... pasta
+// A página define window.render(t), window.DURATION e window.AUDIO = { out, fadeAt, clips: [[arquivo, início, volume], ...] }.
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
 const path = require("path");
 
 const FPS = 30;
-const args = process.argv.slice(2);
+let args = process.argv.slice(2);
+const pageFile = args[0] && args[0].endsWith(".html") ? args.shift() : "index.html";
 const previewIdx = args.indexOf("--preview");
 
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-  await page.goto("file://" + path.join(__dirname, "index.html") + "?t=0");
+  await page.goto("file://" + path.join(__dirname, pageFile) + "?t=0");
   await page.evaluate(() => document.fonts.ready);
 
   if (previewIdx >= 0) {
@@ -24,22 +27,13 @@ const previewIdx = args.indexOf("--preview");
     return;
   }
 
-  const out = args[0] || path.join(__dirname, "..", "sob-vigilancia-tiktok.mp4");
+  const { DUR, audio } = await page.evaluate(() => ({ DUR: window.DURATION, audio: window.AUDIO }));
+  const out = args[0] || path.join(__dirname, "..", audio.out);
   const dir = path.join(__dirname, "..", "audio");
-  // [arquivo, início em segundos, volume]
-  const W = t => ["sfx-whoosh.mp3", t - .3, .55], P = t => ["sfx-pop.mp3", t, .6];
-  const clips = [
-    ["musica.mp3", 0, .22],
-    ["abertura.mp3", .15, 1.15], ["n1.mp3", 5.4, 1.15], ["n2.mp3", 9.7, 1.15], ["n3.mp3", 13.8, 1.15],
-    ["n4.mp3", 21.3, 1.15], ["n5.mp3", 27.6, 1.15], ["promessa.mp3", 30.8, 1.2], ["n6.mp3", 34.4, 1.15], ["chamada.mp3", 41.2, 1.15],
-    W(9.0), W(13.4), W(18.2), W(20.4), W(33.6),
-    ["sfx-splash.mp3", 10.15, .7], ["sfx-soco.mp3", 15.78, .9],
-    ["sfx-camera.mp3", 26.1, .7], ["sfx-impacto.mp3", 40.0, .9],
-    P(5.4), P(9.7), P(13.8), P(21.46), P(23.06), P(24.26), P(29.2), P(34.2), P(35.4), P(42.0),
-  ];
+  const clips = audio.clips;
   const afilter = clips.map(([f, t, v], i) => `[${i + 1}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)},volume=${v}[a${i}]`).join(";") +
-    ";" + clips.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${clips.length}:normalize=0,afade=t=out:st=45.3:d=1.2,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,apad[aout]`;
-  const DUR = 46.5;
+    ";" + clips.map((_, i) => `[a${i}]`).join("") +
+    `amix=inputs=${clips.length}:normalize=0,afade=t=out:st=${audio.fadeAt}:d=${(DUR - audio.fadeAt).toFixed(2)},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,apad[aout]`;
   const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
     ...clips.flatMap(([f]) => ["-i", path.join(dir, f)]),
     "-filter_complex", afilter, "-map", "0:v", "-map", "[aout]", "-t", String(DUR),
