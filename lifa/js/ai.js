@@ -58,7 +58,9 @@ const ImgGen = {
   async init() { if (SITE) return; try { this.mcp = await claude.use("mcp"); } catch { } R(); },
   ok() { return SITE ? !!siteKey() : !!this.mcp; },
   style(p, draw) { return draw ? p : `Realistic candid photo taken with an iPhone, natural light, true-to-life skin texture and colors, slight grain, no illustration, no drawing, no text overlay, no watermark. Everyone fully clothed, wholesome, not resembling any real celebrity. Scene: ${p}`; },
+  paid: false,
   async make(prompt, o = {}) {
+    const rid = G.active; this.paid = false;
     if (!net()) throw new Error(aiErr({ code: "offline" })); if (!this.ok()) throw new Error("O gerador de imagens não está conectado. Veja Ajustes › Imagens.");
     const full = this.style(prompt, o.draw), ratio = o.ratio || "4:5"; this.busy++; R();
     try {
@@ -69,7 +71,7 @@ const ImgGen = {
       } else {
         const call = async (t, i) => { const r = await this.mcp.callTool(this.SRV, t, i, { cache: false }); return r; };
         const a = (await call("creative_generate_image", { prompt: full, model_id: "gemini-3.1-flash-lite-image", model_parameters: { aspect_ratio: ratio } })).payload;
-        if (!a?.flow_id || !a.session_ids?.length) throw new Error("O gerador não aceitou o pedido.");
+        if (!a?.flow_id || !a.session_ids?.length) throw new Error("O gerador não aceitou o pedido."); this.paid = true;
         let gid = null;
         for (let i = 0; i < 20 && !gid; i++) { await sleep(6500); const s = (await call("creative_get_flow_run_status", { flow_id: a.flow_id, session_ids: a.session_ids })).payload; if (s?.has_failures) throw new Error("O gerador recusou essa imagem. Descreva de outro jeito."); if (s?.all_completed) gid = s.generations?.[0]?.id; }
         if (!gid) throw new Error("A imagem demorou demais. Ela pode aparecer na sua conta da ElevenLabs.");
@@ -77,6 +79,7 @@ const ImgGen = {
         if (!im) throw new Error("A imagem ficou pronta, mas não chegou até o telefone.");
         blob = new Blob([Uint8Array.from(atob(im.data), c => c.charCodeAt(0))], { type: im.mimeType || "image/jpeg" });
       }
+      this.paid = true; if (G.active !== rid) throw new Error("Você trocou de realidade antes de a foto ficar pronta.");
       return await Photos.add(blob, { src: o.src || "gen", cap: o.cap || prompt.slice(0, 90), gallery: o.gallery });
     } catch (e) {
       console.warn("img", e);
@@ -170,11 +173,30 @@ JSON: {"jeito":"","fala":"","humor":"","provoca":"","reage":"","gosta":"","frase
 }
 const looks = c => `${c.age ? c.age + " years old, " : ""}${c.p.aparencia || c.desc || c.name}`;
 /* Foto de personagem: gera uma nova ou usa o álbum que você montou para ele(a) */
-async function charPhoto(c, descr, cap) {
-  if (ImgGen.ok()) { try { const id = await ImgGen.make(`${descr}. The person in the photo, if visible: ${looks(c)}`, { src: "c:" + c.id, cap: c.name + (cap ? ": " + cap : "") }); return id; } catch (e) { if (!c.album.length) throw e; } }
+async function charPhoto(c, descr, cap, o = {}) {
+  if (ImgGen.ok() && !o.album) { try { const id = await ImgGen.make(`${descr}. The person in the photo, if visible: ${looks(c)}`, { src: "c:" + c.id, cap: c.name + (cap ? ": " + cap : ""), ...o }); return id; } catch (e) { if (!c.album.length) throw e; } }
   if (c.album.length) { const fresh = c.album.filter(i => !(c.sentPh || []).includes(i)), id = pick(fresh.length ? fresh : c.album); (c.sentPh ||= []).push(id); if (!S.photos.items.some(i => i.id === id)) S.photos.items.push({ id, t: Date.now(), cap: c.name, src: "c:" + c.id, fav: false, al: [] }); return id; }
   throw new Error(`Para ${c.name} mandar fotos, conecte o gerador em Ajustes › Imagens ou coloque fotos no álbum dele(a), no perfil.`);
 }
+
+/* Fotos que as redes publicam sozinhas: uma de cada vez e com limite por dia, porque cada uma gasta créditos */
+const Auto = {
+  chain: Promise.resolve(), pause: 0, told: false,
+  max: () => G.imgMax ?? 6,
+  used: () => G.imgDay?.d === new Date().toDateString() ? G.imgDay.n : 0,
+  left() { return ImgGen.ok() && Date.now() > this.pause ? Math.max(0, this.max() - this.used()) : 0; },
+  count(k) { G.imgDay = { d: new Date().toDateString(), n: Math.max(0, this.used() + k) }; save(); },
+  photo(w, descr, cap, ratio) {
+    const rid = G.active, c = who(w).char, job = this.chain.then(async () => {
+      if (G.active !== rid) return null;
+      if (!this.left()) return c?.album.length ? charPhoto(c, descr, cap, { album: true }) : null;
+      this.count(1);
+      try { return c ? await ImgGen.make(`${descr}. The person in the photo, if visible: ${looks(c)}`, { src: w, cap: c.name + ": " + (cap || ""), gallery: false, ratio }) : await ImgGen.make(descr, { src: w, gallery: false, ratio }); }
+      catch (e) { if (!ImgGen.paid) { this.count(-1); this.pause = Date.now() + 10 * MIN; } if (!this.told) { this.told = true; toast("As fotos das redes não saíram: " + e.message); } return null; }
+    });
+    this.chain = job.catch(() => null); return job;
+  }
+};
 
 /* ---------- Conversas ---------- */
 const APPN = { wa: "WhatsApp", ig: "Instagram", sms: "Mensagens", tt: "TikTok", x: "X" };
@@ -328,20 +350,22 @@ ${meText()}
 PERSONAGENS (id entre colchetes):
 ${cast.slice(0, 14).map(c => charText(c, 10) + `\nEstá em: ${Object.keys(c.nets).filter(k => c.nets[k]).map(k => APPN[k]).join(", ") || "nenhuma rede"}; segue de volta: ${S.ig.follow.includes("c:" + c.id) ? "ela o(a) segue no Instagram" : "ela não segue"}`).join("\n\n") || "Nenhum. Use só pessoas comuns."}
 
+ELA SEGUE NO INSTAGRAM (só estes aparecem no feed dela; use o id): ${S.ig.follow.slice(-20).map(w => `${w.startsWith("c:") ? "[" + w.slice(2) + "] " : ""}${who(w).name} (@${who(w).user})`).join("; ") || "ninguém ainda"}
 PUBLICAÇÕES RECENTES DELA: ${[...ig.map(p => ["ig", p]), ...tt.map(p => ["tt", p]), ...x.map(p => ["x", p])].map(([n, p]) => `[${p.id}] ${NETN[n]} ${rel(p.t)}: "${p.x}" ${p.d ? "(" + p.d + ")" : ""}`).join("\n") || "nenhuma"}
 POSTS RECENTES DOS OUTROS (não repita temas): ${[...S.x.posts, ...S.tt.posts].filter(p => p.w !== "me").slice(-14).map(p => `"${(p.x || "").slice(0, 80)}"`).join(" ")}
 
 ${HUMAN}
 - Misture o elenco com MUITA gente comum e aleatória daquela realidade, nomes e @ variados. Assuntos do dia a dia, do universo, da cidade${famous ? ", e de vez em quando sobre ela" : ""}.
 - Prioridade agora: ${want}.
+- No Instagram, pelo menos 2 de cada 3 posts são de quem ela segue. "cena" descreve a foto em inglês: lugar, luz, o que a pessoa faz, roupa do dia a dia, sem citar nome de famoso.
 - "dms": 0 a 2 mensagens que alguém manda para ela por vontade própria. Pessoa desconhecida vira pedido de mensagem no Instagram.
 - "emails": 0 a 1, só se nascer de um acontecimento real acima (convite, compra, notícia, personagem).
 - "noticias": ${famous ? "0 a 1 matéria sobre ela, com base no que aconteceu" : "lista vazia"}.
 - "enquete" e "thread" são opcionais, em um post do X no máximo.
-JSON: {"x":[{"quem":"id" ou {"nome":"","user":"","ver":false},"texto":"","enquete":["opção","opção"],"thread":["continuação"],"alcance":1-100}],
+JSON: {"x":[{"quem":"id" ou {"nome":"","user":"","ver":false},"texto":"","enquete":["opção","opção"],"thread":["continuação"],"cena":"só em 1 post: foto em inglês, realista; nos outros vazio","alcance":1-100}],
 "tt":[{"quem":...,"legenda":"legenda com hashtags","cena":"o que aparece, em inglês, realista","texto_na_tela":"frase curta que aparece no vídeo","alcance":1-100}],
 "ig":[{"quem":...,"legenda":"","cena":"foto em inglês, realista"}],
-"stories":[{"quem":"id de personagem","texto":"frase curta"}],
+"stories":[{"quem":"id de personagem","texto":"frase curta","cena":"foto em inglês, realista"}],
 "notas":[{"quem":"id de personagem","texto":"até 40 letras"}],
 "comentarios":[{"post":"id da publicação dela","quem":...,"texto":"sobre aquela publicação"}],
 "dms":[{"quem":...,"app":"wa|ig","texto":""}],
@@ -349,10 +373,11 @@ JSON: {"x":[{"quem":"id" ou {"nome":"","user":"","ver":false},"texto":"","enquet
 "noticias":[{"titulo":"","fonte":"","corpo":"3 parágrafos"}]}`, { bg: !force });
     const span = force ? 4000 : { alta: 5, normal: 11, eco: 30 }[S.core.activity || "normal"] * MIN || 10 * MIN, when = () => force ? rnd(0, span) : rnd(3000, span), base = FAME.find(f => f.k === S.core.fame).f;
     const reach = a => Math.round(Math.pow(10, 1.2 + (clamp(Number(a) || 20, 1, 100) / 100) * 4.4) * rnd(.7, 1.4));
-    for (const p of r.x || []) if (p?.texto && freshText(p.texto)) { const w = resolveWho(p.quem, "x"), g = who(w).char ? Math.max(20, who(w).char.fol * rnd(.02, .12)) : reach(p.alcance); enqueue("post", { n: "x", p: { w, x: String(p.texto), lg: Math.round(g), poll: p.enquete?.length > 1 ? p.enquete.slice(0, 4).map(o => ({ t: String(o), v: Math.round(rnd(20, 900) * (1 + g / 3000)) })) : null, th: (p.thread || []).slice(0, 5).map(String) } }, when()); }
-    for (const p of r.tt || []) if (p?.legenda && freshText(p.legenda)) { const w = resolveWho(p.quem, "tt"); enqueue("post", { n: "tt", p: { w, x: String(p.legenda), scr: String(p.texto_na_tela || ""), d: String(p.cena || ""), lg: reach(p.alcance) * 2, hue: Math.floor(rnd(0, 6)) } }, when()); }
-    for (const p of r.ig || []) if (p?.legenda) { const w = resolveWho(p.quem, "ig"), c = who(w).char; if ((c && (c.album.length || S.core.imgAuto)) || S.core.imgAuto) enqueue("igphoto", { w, x: String(p.legenda), d: String(p.cena || "") }, when()); }
-    for (const s of r.stories || []) { const w = resolveWho(s.quem, "ig"); if (who(w).char && s.texto) enqueue("story", { w, x: String(s.texto) }, when()); }
+    let xi = 0, ti = 0; // no máximo uma imagem por rodada no X e uma no TikTok, para sobrar para o Instagram
+    for (const p of r.x || []) if (p?.texto && freshText(p.texto)) { const w = resolveWho(p.quem, "x"), g = who(w).char ? Math.max(20, who(w).char.fol * rnd(.02, .12)) : reach(p.alcance); enqueue("post", { n: "x", p: { w, x: String(p.texto), lg: Math.round(g), poll: p.enquete?.length > 1 ? p.enquete.slice(0, 4).map(o => ({ t: String(o), v: Math.round(rnd(20, 900) * (1 + g / 3000)) })) : null, th: (p.thread || []).slice(0, 5).map(String) }, img: p.cena && !xi++ ? String(p.cena) : "" }, when()); }
+    for (const p of r.tt || []) if (p?.legenda && freshText(p.legenda)) { const w = resolveWho(p.quem, "tt"); enqueue("post", { n: "tt", p: { w, x: String(p.legenda), scr: String(p.texto_na_tela || ""), d: String(p.cena || ""), lg: reach(p.alcance) * 2, hue: Math.floor(rnd(0, 6)) }, img: p.cena && !ti++ ? String(p.cena) : "" }, when()); }
+    for (const p of r.ig || []) if (p?.legenda) { const w = resolveWho(p.quem, "ig"), c = who(w).char; if (c?.album.length || Auto.left()) enqueue("igphoto", { w, x: String(p.legenda), d: String(p.cena || "") }, when()); }
+    for (const s of r.stories || []) { const w = resolveWho(s.quem, "ig"); if (who(w).char && s.texto) enqueue("story", { w, x: String(s.texto), d: String(s.cena || "") }, when()); }
     for (const s of r.notas || []) { const w = resolveWho(s.quem, "ig"); if (who(w).char && s.texto) { S.ig.notes = [{ w, x: String(s.texto).slice(0, 60), t: Date.now() }, ...S.ig.notes.filter(n => n.w !== w)].slice(0, 12); } }
     for (const c of r.comentarios || []) { const id = String(c.post || "").replace(/[\[\]]/g, ""), n = ["ig", "tt", "x"].find(k => NET[k]().posts.some(p => p.id === id)); if (n && c.texto && freshText(c.texto)) enqueue("comment", { n, pid: id, c: { id: uid(), w: resolveWho(c.quem, n), x: String(c.texto), lg: Math.round(rnd(0, 1 + base * .0004)), r: [] } }, when()); }
     for (const d of (r.dms || []).slice(0, 2)) if (d?.texto) { const w = resolveWho(d.quem, "ig"), c = who(w).char, app = c ? (d.app === "wa" && c.nets.wa ? "wa" : c.nets.ig ? "ig" : c.nets.wa ? "wa" : null) : "ig"; if (app) enqueue("dm", { app, w, x: String(d.texto) }, when()); }
@@ -367,9 +392,9 @@ function enqueue(k, d, ms = 0) { S.queue.items.push({ id: uid(), at: Date.now() 
 const Q = {
   comment(d, t) { const p = findPost(d.n, d.pid); if (!p) return; d.c.t = t; d.c.r.forEach((r, i) => r.t = Math.min(Date.now(), t + (i + 1) * 40e3)); p.c.push(d.c); if (p.w === "me") act(d.n, { k: "com", w: d.c.w, pid: p.id, x: d.c.x, t }); },
   reply(d, t) { const p = findPost(d.n, d.pid), c = p?.c.find(c => c.id === d.cid || c.r?.some(r => r.id === d.cid)); if (!c) return; const m = [c, ...c.r].find(x => x.id === d.to); if (m && d.like) { m.lg = (m.lg || 0) + 1; act(d.n, { k: "likec", w: d.w, pid: p.id, x: m.x, t }); } if (d.x) { c.r.push({ id: uid(), w: d.w, x: d.x, t, lg: 0, at: who("me").user }); act(d.n, { k: "rep", w: d.w, pid: p.id, x: d.x, t }); } },
-  post(d, t) { const n = NET[d.n](); addPost(d.n, { ...d.p, t }); const keep = n.posts.filter(p => p.w === "me" || p.keep), rest = n.posts.filter(p => p.w !== "me" && !p.keep).slice(-70); n.posts = [...keep, ...rest].sort((a, b) => a.t - b.t); if (d.p.w.startsWith("c:") && n.follow.includes(d.p.w) && Math.random() < .5) notify({ app: d.n === "x" ? "x" : "tiktok", title: who(d.p.w).name, body: d.p.x, ph: who(d.p.w).photo, go: d.n === "x" ? ["x", "x.home", "x.post", S.x.posts.at(-1).id] : ["tiktok", "tt.home"], t }); },
-  async igphoto(d, t) { const c = who(d.w).char; let ph = null; try { ph = c ? await charPhoto(c, d.d, d.x) : await ImgGen.make(d.d, { src: d.w, gallery: false }); } catch { return; } addPost("ig", { w: d.w, x: d.x, ph, d: d.d, lg: Math.round((c?.fol || 500) * rnd(.05, .15)), t }); if (S.ig.follow.includes(d.w)) notify({ app: "instagram", title: "Instagram", body: `${who(d.w).user} publicou uma foto.`, ph: who(d.w).photo, go: ["instagram", "ig.home", "ig.post", S.ig.posts.at(-1).id], t }); save(); R(); },
-  story(d, t) { if (S.ig.follow.includes(d.w)) S.ig.stories.push({ id: uid(), w: d.w, x: d.x, ph: d.ph || null, bg: Math.floor(rnd(0, 6)), t, seen: false }); },
+  async post(d, t) { const rid = G.active; if (d.img && Auto.left() > 1) { const ph = await Auto.photo(d.p.w, d.img, d.p.x, d.n === "tt" ? "9:16" : "4:3").catch(() => null); if (G.active !== rid) return; if (ph) { d.p.ph = ph; d.p.d = d.img; } } const n = NET[d.n](); addPost(d.n, { ...d.p, t }); const keep = n.posts.filter(p => p.w === "me" || p.keep), rest = n.posts.filter(p => p.w !== "me" && !p.keep).slice(-70); n.posts = [...keep, ...rest].sort((a, b) => a.t - b.t); if (d.p.w.startsWith("c:") && n.follow.includes(d.p.w) && Math.random() < .5) notify({ app: d.n === "x" ? "x" : "tiktok", title: who(d.p.w).name, body: d.p.x, ph: who(d.p.w).photo, go: d.n === "x" ? ["x", "x.home", "x.post", S.x.posts.at(-1).id] : ["tiktok", "tt.home"], t }); },
+  async igphoto(d, t) { const rid = G.active, c = who(d.w).char, ph = await Auto.photo(d.w, d.d, d.x, "4:5").catch(() => null); if (!ph || G.active !== rid) return; addPost("ig", { w: d.w, x: d.x, ph, d: d.d, lg: Math.round((c?.fol || 500) * rnd(.05, .15)), t }); if (S.ig.follow.includes(d.w)) notify({ app: "instagram", title: "Instagram", body: `${who(d.w).user} publicou uma foto.`, ph: who(d.w).photo, go: ["instagram", "ig.home", "ig.post", S.ig.posts.at(-1).id], t }); save(); R(); },
+  async story(d, t) { if (!S.ig.follow.includes(d.w)) return; const rid = G.active; if (d.d && !d.ph && (Auto.left() || who(d.w).char?.album.length)) d.ph = await Auto.photo(d.w, d.d, d.x, "9:16").catch(() => null); if (G.active !== rid) return; S.ig.stories.push({ id: uid(), w: d.w, x: d.x, ph: d.ph || null, bg: Math.floor(rnd(0, 6)), t, seen: false }); save(); R(); },
   dm(d, t) { const old = direct(d.app, d.w), c = who(d.w).char, th = openThread(d.app, d.w, d.app === "ig" && !S.ig.follow.includes(d.w) && !old ? "pedidos" : "principal"); pushMsg(th, { f: d.w, x: d.x, t }); },
   mail(d, t) { addMail({ from: d.m.de, addr: d.m.email, subject: d.m.assunto, body: d.m.corpo, cat: d.m.cat, t }); },
   news(d, t) { addNews(d.m, t); },

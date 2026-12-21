@@ -128,7 +128,7 @@ function blank() {
     core: { done: false, name: "", pron: "ela", universe: "", fame: "comum", avatar: null, phone: "", loc: { city: "", country: "", tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lat: null, lon: null }, weather: null,
       wall: { lock: { t: "g", v: "0" }, home: { t: "g", v: "0" } }, fonts: { clock: "sf", clockColor: "#ffffff", label: "sf", labelColor: "#ffffff", labelSize: 12 },
       cc: { wifi: true, bt: true, air: false, cell: true, bright: 100, vol: 70, dnd: false, silent: false }, wifiName: "Casa", btDev: [{ n: "AirPods", on: false }],
-      sounds: { text: "Nota", ring: "Abertura", mail: "Vidro", social: "Bambu", send: true, keys: true }, notif: {}, activity: "normal", imgAuto: false, readAloud: false },
+      sounds: { text: "Nota", ring: "Abertura", mail: "Vidro", social: "Bambu", send: true, keys: true }, notif: {}, activity: "normal", readAloud: false },
     home: { pages: [
       [{ id: uid(), t: "w", w: "clockweather", s: "m" }, ...["instagram", "tiktok", "whatsapp", "x", "spotify", "ifood", "gmail", "google", "nubank", "fotos", "camera", "appstore", "manifestar", "notas", "pinterest", "ajustes"].map(app1)],
       ["portais", "closet", "carteira", "mapas", "realidades"].map(app1)], dock: ["telefone", "safari", "mensagens", "spotify"], page: 0, installed: [] },
