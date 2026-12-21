@@ -57,19 +57,24 @@ A.bkin = async () => { const f = await chooseFile("application/json,.json"); if 
 /* ---------- Abertura ---------- */
 async function freshStart() { if (G) return; const id = "r" + uid(); G = { v: 1, active: id, realities: [{ id, name: "Minha realidade" }], pass: null, fresh: true }; S = blank(); await Store.flush(); }
 /* A conta pode ter um telefone salvo que este aparelho ainda não conhece. */
-async function adopt() { const g = Store.last.G && JSON.parse(Store.last.G); if (!g) return false; const loc = G; if (loc && loc.realities[0]?.id !== g.realities[0]?.id && !g.realities.some(r => r.id === loc.active)) { await Store.flush(); if (S?.core.done) g.realities.push(...loc.realities); } G = g; await Store.loadReality(G.active); return true; }
+async function adopt() { const g = Store.last.G && JSON.parse(Store.last.G); if (!g) return false; const loc = G; if (loc && loc.realities[0]?.id !== g.realities[0]?.id && !g.realities.some(r => r.id === loc.active)) { await Store.flush(new Set(["G"])); if (S?.core.done) g.realities.push(...loc.realities); } G = g; await Store.loadReality(G.active); return true; }
+/* Troca a tela para o que veio da conta, sem tirar você de onde está */
+async function applyCloud() {
+  const had = !!G, a = G?.active, nav = S?.nav, open = had && !UI.locked;
+  try { await adopt(); if (open && G.active === a && nav) { S.nav = nav; } if (UI.ob && S.core.done) UI.ob = null; } finally { Store.hold = false; } save(); R();
+}
 async function bootCloud() {
   const t = setTimeout(() => { UI.slow = true; R(); }, 12000), had = G ? JSON.stringify(G) : "";
   try {
-    if (!SITE) { const l0 = Store.last.G; await Store.initCloud(); if (Store.cloud && Store.last.G && Store.last.G !== l0) { const was = UI.locked; if (was || !had) { await adopt(); if (UI.pin?.m === "wait" || UI.pin?.m === "new") UI.pin = null; } } else if (Store.cloud && had && UI.locked) await Store.loadReality(G.active); }
+    if (!SITE) { if (await Store.initCloud()) { await applyCloud(); if (UI.pin?.m === "wait" || UI.pin?.m === "new") UI.pin = null; } }
     if (!G) await freshStart(); if (G.fresh) delete G.fresh; UI.boot = "ok";
   } catch (e) { console.warn("boot", e); if (!G) UI.boot = "erro"; else UI.boot = "ok"; }
-  clearTimeout(t); UI.slow = false; if (UI.pin?.m === "wait" && UI.boot === "ok") { UI.pin = null; startUnlock(); } if (Store.cloud) Photos.initAssets(); R();
+  clearTimeout(t); UI.slow = false; UI.synced = true; if (UI.pin?.m === "wait" && UI.boot === "ok") { UI.pin = null; startUnlock(); } if (Store.cloud) Photos.initAssets(); R();
 }
 async function boot() {
   try { await IDB.get("kv", "G"); if (await Store.loadLocal()) UI.boot = "ok"; } catch (e) { console.warn("local", e); }
   R(); if (!SITE) { AI.init(); ImgGen.init(); Voice.init(); } else AI.init(); bootCloud();
-  let mn = ""; setInterval(() => { if (!S) return; tick(); clockTick(); Player.poll(); const k = hm(Date.now()); if (k !== mn) { mn = k; R(); } }, 1000);
-  setInterval(() => { if (!S || document.hidden) return; ambient(); liveTick(); }, 2000); setInterval(() => { if (UI.call) liveTick(); }, 500);
+  let mn = ""; setInterval(() => { if (!S) return; if (UI.synced || performance.now() > 25e3) tick(); clockTick(); Player.poll(); const k = hm(Date.now()); if (k !== mn) { mn = k; R(); } }, 1000);
+  setInterval(() => { if (!S || document.hidden) return; if (UI.synced) ambient(); liveTick(); }, 2000); setInterval(() => { if (UI.call) liveTick(); }, 500);
 }
 boot();

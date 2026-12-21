@@ -15,13 +15,16 @@ function navDone(anim) { UI.anim = anim; restore = curView()?.s || {}; save(); R
 function openApp(id, route) {
   const a = APPS[id]; if (!a) return; keepScroll(); UI.sheets = []; UI.search = false; UI.folder = null; UI.cc = UI.nc = false; UI.edit = false;
   const N = S.nav; if (!N.stacks[id]?.length || N.stacks[id].some(e => !V[e.v])) N.stacks[id] = [{ v: a.root, p: {} }];
+  /* Quem chegou por uma notificação encontra a tela inicial do app na próxima vez que tocar no ícone; o Direct sempre tem o feed atrás */
+  const via = N.via ||= {}; if (!route && N.app !== id && (via[id] || N.stacks[id][0].v === "ig.dm")) N.stacks[id] = [{ v: a.root, p: {} }]; via[id] = !!route;
   if (route) N.stacks[id] = [{ v: route[1], p: {} }, ...(route[2] ? [{ v: route[2], p: { id: route[3], tid: route[3] } }] : [])];
+  if (N.stacks[id][0].v === "ig.dm") N.stacks[id].unshift({ v: a.root, p: {} });
   const same = N.app === id; N.app = id; S.notifs.list.forEach(n => { if (n.app === id) n.read = true; }); a.open?.(); navDone(same ? "" : "open");
 }
-function go(v, p = {}) { keepScroll(); UI.sheets = []; curStack().push({ v, p }); navDone("push"); }
+function go(v, p = {}) { keepScroll(); if (S.nav.via) S.nav.via[S.nav.app] = false; UI.sheets = []; curStack().push({ v, p }); navDone("push"); }
 function swap(v, p = {}, anim = "") { keepScroll(); const s = curStack(); s[s.length - 1] = { v, p }; navDone(anim); }
 function tab(v, p = {}) { keepScroll(); const st = curStack(), root = V[v]; const id = S.nav.app; (S.nav.tabs ||= {})[id + v] ||= null; st.splice(0, st.length, { v, p }); navDone(""); if (root?.tab) root.tab(); }
-function back() { const s = curStack(); if (!s) return; if (s.length > 1) { s.pop(); navDone("pop"); } else goHome(); }
+function back() { const s = curStack(); if (!s) return; if (s.length === 1 && s[0].v === "ig.dm") { s[0] = { v: "ig.home", p: {} }; return navDone("pop"); } if (s.length > 1) { s.pop(); navDone("pop"); } else goHome(); }
 function goHome() {
   if (UI.locked) return; keepScroll(); UI.sheets = []; UI.search = false; UI.folder = null; UI.cc = UI.nc = false; closeKb();
   if (UI.edit) { UI.edit = false; save(); return R(); }

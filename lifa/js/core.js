@@ -173,71 +173,85 @@ const Store = {
   last: {}, idx: {}, dirty: new Set(), timer: 0, cloud: null, pushing: false, state: "local", pushT: 0,
   key: (sec, rid) => (rid || G.active) + "/" + sec,
   async writeKey(k, j, t = Date.now()) { this.last[k] = j; this.idx[k] = t; this.dirty.add(k); await IDB.put("kv", k, { t, j }); await IDB.put("kv", "IDX", this.idx); this.later(); },
-  async flush() {
+  hold: false, base: null,
+  /* skip: partes que a conta tem mais novas e que não podem ser cobertas pela cópia antiga da tela */
+  async flush(skip) {
     clearTimeout(this.timer); this.timer = 0;
     if (!G) return;
-    const jobs = [], g = JSON.stringify(G);
-    if (g !== this.last.G) jobs.push(this.writeKey("G", g));
-    if (S) for (const s of SECTIONS) { const k = this.key(s), j = JSON.stringify(S[s]); if (j !== this.last[k]) jobs.push(this.writeKey(k, j)); }
+    if (this.hold && !skip) { this.timer = setTimeout(() => this.flush(), 400); return; }
+    const jobs = [], g = JSON.stringify(G); skip ||= new Set();
+    if (g !== this.last.G && !skip.has("G")) jobs.push(this.writeKey("G", g));
+    if (S) for (const s of SECTIONS) { const k = this.key(s), j = JSON.stringify(S[s]); if (j !== this.last[k] && !skip.has(k)) jobs.push(this.writeKey(k, j)); }
     await Promise.all(jobs);
   },
   async loadLocal() {
     this.idx = await IDB.get("kv", "IDX") || {};
     const g = await IDB.get("kv", "G"); if (!g) return false;
-    G = JSON.parse(g.j); this.last.G = g.j; await this.loadReality(G.active); return true;
+    G = JSON.parse(g.j); this.last.G = g.j; this.base = { ...this.idx }; await this.loadReality(G.active); return true;
   },
   async loadReality(rid) {
     const o = {}, b = blank();
     for (const s of SECTIONS) { const r = await IDB.get("kv", rid + "/" + s); if (r) { o[s] = JSON.parse(r.j); this.last[rid + "/" + s] = r.j; } }
     if (o.chars && !o.nav) o.nav = b.nav;
     S = fill(b, o);
+    for (const s of SECTIONS) if (!o[s]) this.last[rid + "/" + s] = JSON.stringify(S[s]); // parte que não veio nunca é gravada em branco por cima da conta
+    healNets();
   },
   later() { if (this.cloud) { clearTimeout(this.pushT); this.pushT = setTimeout(() => this.push(), 5000); } },
   ref(id) { return this.cloud.db.doc(this.cloud.base + "/" + id); },
-  did: (k, i) => k.replace("/", "~") + "~" + i,
+  did: (k, i, s) => k.replace("/", "~") + "~" + i + (s ? "~b" : ""),
   async initCloud() {
     if (SITE) return;
     let db, user, id;
     try { [db, user] = await Promise.all([claude.use("db"), claude.use("user")]); id = user && await user.id(); } catch { }
     if (!db || !id) return;
     this.cloud = { db, base: "data/users/" + id, meta: null };
-    try { await this.pull(); this.state = "cloud"; this.later(); } catch (e) { console.warn("cloud", e); this.state = "erro"; throw e; }
+    try { const ch = await this.pull(); this.state = "cloud"; this.later(); return ch; } catch (e) { console.warn("cloud", e); this.state = "erro"; throw e; }
   },
-  /* Baixa da conta só o que for mais novo que o do aparelho. Devolve true se algo mudou. */
-  async pull() {
-    const sn = await this.ref("meta").get();
-    const m = sn.exists ? clone(sn.data()) : { idx: {} };
-    this.cloud.meta = m; let ch = false;
-    for (const [k, e] of Object.entries(m.idx)) {
-      if (e.del) { if ((this.idx[k] || 0) < e.t) { await IDB.del("kv", k); delete this.idx[k]; delete this.last[k]; } continue; }
-      if ((this.idx[k] || 0) >= e.t) continue;
-      const parts = await Promise.all(Array.from({ length: e.n }, (_, i) => this.ref(this.did(k, i)).get()));
-      if (parts.some(p => !p.exists || p.data().t !== e.t)) continue;
-      const j = parts.map(p => p.data().d).join("");
-      await IDB.put("kv", k, { t: e.t, j }); this.idx[k] = e.t; this.last[k] = j; ch = true;
+  /* Lê uma parte inteira. Se pegar uma gravação pela metade, tenta de novo; nunca devolve vazio calado. */
+  async readPart(k, e) {
+    for (let n = 0; ; n++) {
+      const parts = await Promise.all(Array.from({ length: e.n }, (_, i) => this.ref(this.did(k, i, e.s)).get())), all = parts.every(p => p.exists), j = all ? parts.map(p => p.data().d).join("") : "";
+      if (all && parts.every(p => p.data().t === e.t)) return { t: e.t, j };
+      if (n >= 3) { if (all) try { JSON.parse(j); return { t: e.t, j }; } catch { } throw new Error("Parte incompleta na conta: " + k); }
+      await sleep(600); const m = await this.ref("meta").get(), x = m.exists && m.data().idx[k]; if (x && !x.del) e = x;
     }
-    if (ch) await IDB.put("kv", "IDX", this.idx);
-    for (const k in this.idx) if (!m.idx[k] || m.idx[k].t < this.idx[k]) this.dirty.add(k);
-    return ch;
   },
+  /* Baixa da conta só o que for mais novo que o do aparelho. Devolve true se algo mudou; nesse caso hold fica ligado até a tela trocar para os dados novos (applyCloud). */
+  async pull() {
+    const base = this.base || { ...this.idx }, sn = await this.ref("meta").get(), m = sn.exists ? clone(sn.data()) : { idx: {} };
+    const news = Object.entries(m.idx).filter(([k, e]) => (base[k] || 0) < e.t), got = await Promise.all(news.filter(([, e]) => !e.del).map(async ([k, e]) => [k, await this.readPart(k, e)]));
+    this.hold = true;
+    try {
+      if (S) await this.flush(new Set(got.map(g => g[0])));
+      for (const [k, e] of news) if (e.del) { await IDB.del("kv", k); delete this.idx[k]; delete this.last[k]; this.dirty.delete(k); }
+      for (const [k, r] of got) { await IDB.put("kv", k, r); this.idx[k] = r.t; this.last[k] = r.j; this.dirty.delete(k); }
+      if (news.length) await IDB.put("kv", "IDX", this.idx);
+    } catch (e) { this.hold = false; throw e; }
+    this.cloud.meta = m; this.base = null;
+    for (const k in this.idx) if (!m.idx[k] || m.idx[k].t < this.idx[k]) this.dirty.add(k);
+    if (!got.length) this.hold = false; return got.length > 0;
+  },
+  /* Grava cada parte em um lugar reserva e só depois troca o índice: se a página fechar no meio, a cópia anterior continua inteira. */
   async push() {
-    if (!this.cloud || !this.cloud.meta || this.pushing || !this.dirty.size) return;
+    if (!this.cloud || !this.cloud.meta || this.pushing || this.hold || !this.dirty.size) return;
     this.pushing = true; const batch = [...this.dirty]; this.dirty.clear();
     try {
-      const m = this.cloud.meta;
-      for (const k of batch) {
-        const r = await IDB.get("kv", k); if (!r) continue;
-        const C = 80000, n = Math.max(1, Math.ceil(r.j.length / C)), old = m.idx[k]?.n || 0;
-        for (let i = 0; i < n; i++) await this.ref(this.did(k, i)).set({ t: r.t, d: r.j.slice(i * C, (i + 1) * C) });
-        for (let i = n; i < old; i++) await this.ref(this.did(k, i)).delete();
-        m.idx[k] = { t: r.t, n };
-      }
-      await this.ref("meta").set(m); this.state = "cloud";
+      const sn = await this.ref("meta").get(), m = sn.exists ? clone(sn.data()) : { idx: {} };
+      await Promise.all(batch.map(async k => {
+        const r = await IDB.get("kv", k); if (!r) return;
+        const cur = m.idx[k]; if (cur && cur.t > r.t) return; // a conta tem uma versão mais nova, de outro aparelho
+        const C = 80000, n = Math.max(1, Math.ceil(r.j.length / C)), s = cur && !cur.del && !cur.s ? 1 : 0;
+        await Promise.all(Array.from({ length: n }, (_, i) => this.ref(this.did(k, i, s)).set({ t: r.t, d: r.j.slice(i * C, (i + 1) * C) })));
+        for (let i = n; i < (cur?.o || 0); i++) await this.ref(this.did(k, i, s)).delete().catch(() => { });
+        m.idx[k] = { t: r.t, n, s, o: cur?.n || 0 };
+      }));
+      await this.ref("meta").set(m); this.cloud.meta = m; this.state = "cloud";
     } catch (e) { console.warn("push", e); batch.forEach(k => this.dirty.add(k)); this.state = "erro"; if (e && e.code !== "quota_exceeded" && e.code !== "revoked") setTimeout(() => this.later(), 25000); }
     this.pushing = false; if (this.dirty.size && this.state === "cloud") this.later();
   },
   async dropReality(rid) {
-    for (const s of SECTIONS) { const k = rid + "/" + s; await IDB.del("kv", k); delete this.idx[k]; delete this.last[k]; this.dirty.delete(k); if (this.cloud?.meta?.idx[k]) { const n = this.cloud.meta.idx[k].n || 0; for (let i = 0; i < n; i++) this.ref(this.did(k, i)).delete().catch(() => { }); this.cloud.meta.idx[k] = { t: Date.now(), del: 1 }; } }
+    for (const s of SECTIONS) { const k = rid + "/" + s; await IDB.del("kv", k); delete this.idx[k]; delete this.last[k]; this.dirty.delete(k); if (this.cloud?.meta?.idx[k]) { const e = this.cloud.meta.idx[k]; for (let i = 0; i < Math.max(e.n || 0, e.o || 0); i++) for (const s of [0, 1]) this.ref(this.did(k, i, s)).delete().catch(() => { }); this.cloud.meta.idx[k] = { t: Date.now(), del: 1 }; } }
     await IDB.put("kv", "IDX", this.idx); if (this.cloud?.meta) this.ref("meta").set(this.cloud.meta).catch(() => { });
   }
 };
@@ -245,8 +259,17 @@ function save() { if (!Store.timer) Store.timer = setTimeout(() => Store.flush()
 addEventListener("pagehide", () => { Store.flush(); Store.push(); });
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) { await Store.flush(); Store.push(); }
-  else if (Store.cloud && Store.cloud.meta && !Store.dirty.size && !Store.pushing) { try { if (await Store.pull()) { G = JSON.parse(Store.last.G); await Store.loadReality(G.active); R(); } } catch { } }
+  else if (Store.cloud && !Store.pushing && !Store.hold && UI.boot === "ok") { try { if (await Store.pull()) await applyCloud(); else Store.later(); } catch (e) { console.warn("pull", e); } }
 });
+
+/* Se os dados de uma rede se perderam, refaz a conta com o que as outras redes e os personagens guardam */
+function healNets() {
+  if (!S.core.done) return; const k = { ig: 1, tt: 1.25, x: .55 }, src = Object.keys(k).find(n => S[n].me.user); if (!src) return;
+  for (const n in k) if (!S[n].me.user) {
+    const o = S[src].me, m = S[n].me; m.user = o.user; m.name = o.name || S.core.name; m.bio ||= o.bio; m.t0 = o.t0; if (!m.fol) m.fol = Math.round(o.fol / k[src] * k[n]);
+    for (const c of S.chars.list) if (c["fb" + n] && !S[n].follow.includes("c:" + c.id)) S[n].follow.push("c:" + c.id); save();
+  }
+}
 
 /* ---------- Fotos e vídeos ---------- */
 const Photos = {
@@ -265,7 +288,7 @@ const Photos = {
   },
   async blob(id) {
     const b = await IDB.get("blobs", id).catch(() => null); if (b) return b;
-    const a = S?.photos.reg[id]?.asset; if (a) { try { return await (await fetch("/_blob/" + a)).blob(); } catch { } } return null;
+    const a = S?.photos.reg[id]?.asset; if (a) { try { const r = await fetch("/_blob/" + a); if (r.ok) return await r.blob(); } catch { } } return null;
   },
   async add(blob, o = {}) {
     const id = "f" + uid(); await IDB.put("blobs", id, blob); this.url[id] = URL.createObjectURL(blob);

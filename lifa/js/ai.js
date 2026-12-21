@@ -181,7 +181,7 @@ async function charPhoto(c, descr, cap, o = {}) {
 
 /* Fotos que as redes publicam sozinhas: uma de cada vez e com limite por dia, porque cada uma gasta créditos */
 const Auto = {
-  chain: Promise.resolve(), pause: 0, told: false,
+  chain: Promise.resolve(), pause: 0, err: "", told: false,
   max: () => G.imgMax ?? 6,
   used: () => G.imgDay?.d === new Date().toDateString() ? G.imgDay.n : 0,
   left() { return ImgGen.ok() && Date.now() > this.pause ? Math.max(0, this.max() - this.used()) : 0; },
@@ -190,9 +190,9 @@ const Auto = {
     const rid = G.active, c = who(w).char, job = this.chain.then(async () => {
       if (G.active !== rid) return null;
       if (!this.left()) return c?.album.length ? charPhoto(c, descr, cap, { album: true }) : null;
-      this.count(1);
+      this.count(1); this.err = "";
       try { return c ? await ImgGen.make(`${descr}. The person in the photo, if visible: ${looks(c)}`, { src: w, cap: c.name + ": " + (cap || ""), gallery: false, ratio }) : await ImgGen.make(descr, { src: w, gallery: false, ratio }); }
-      catch (e) { if (!ImgGen.paid) { this.count(-1); this.pause = Date.now() + 10 * MIN; } if (!this.told) { this.told = true; toast("As fotos das redes não saíram: " + e.message); } return null; }
+      catch (e) { this.err = e.message; if (!ImgGen.paid) { this.count(-1); this.pause = Date.now() + 10 * MIN; } if (!this.told) { this.told = true; toast("As fotos das redes não saíram: " + e.message); } return null; }
     });
     this.chain = job.catch(() => null); return job;
   }
