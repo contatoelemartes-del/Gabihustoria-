@@ -12,3 +12,9 @@ O mesmo `index.html` roda em dois lugares:
 Modelos no site: narrador no Opus 5.5 (ou Sonnet 5.5 no modo econômico), DMs e posts no Sonnet 5.5, respostas curtas no Haiku 5.5.
 
 Para rodar localmente: crie `.dev.vars` com `ANTHROPIC_API_KEY` e `APP_PASSWORD`, depois `npm install && npm run dev`.
+
+## Lifa App
+
+`lifa/` é outro aplicativo: o telefone da DR, com bloqueio, redes sociais, WhatsApp, Spotify, iFood, Nubank e personagens criados por quem usa.
+Também roda no Claude (artifact) e no site próprio, em `/lifa/`. Arquivos: `js/core.js` (estado e salvamento), `ai.js` (personagens e movimento), `os.js` (sistema),
+`chat.js`, `social.js`, `apps.js`, `dr.js` e `set.js` (apps), `css/app.css` (visual). Não tem etapa de compilação.

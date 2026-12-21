@@ -1,5 +1,5 @@
 // Monta o site em dist/ a partir do mesmo index.html usado no Claude.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, cpSync } from "node:fs";
 
 const page = readFileSync("index.html", "utf8");
 const head = `<!doctype html>
@@ -22,4 +22,5 @@ const head = `<!doctype html>
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/index.html", head + page + "\n</body>\n</html>\n");
 for (const f of readdirSync("site")) copyFileSync("site/" + f, "dist/" + f);
+cpSync("lifa", "dist/lifa", { recursive: true }); // Lifa App em /lifa/
 console.log("dist/ pronto");

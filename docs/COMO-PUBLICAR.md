@@ -49,3 +49,15 @@ Os nomes dos botões podem mudar um pouco com o tempo; se algo não bater, me pe
 - O **Modo econômico** (na Ficha) faz o narrador usar o Sonnet em vez do Opus, que custa metade.
 - Para ver quanto gastou: platform.claude.com → **Usage** (uso).
 - Quando eu mudar o app no GitHub, o site atualiza sozinho.
+
+## Lifa App no mesmo site
+
+O Lifa App fica no endereço do site com `/lifa/` no fim (algo como `gabrielle-salvatore.pages.dev/lifa/`).
+Ele usa a mesma chave e a mesma senha. No telefone, abra **Ajustes → Movimento e Inteligência** e coloque a **senha do app**.
+Para ele aparecer, a branch que tem a pasta `lifa/` precisa ser a de produção na Cloudflare (ou ser juntada a ela).
+
+- **Músicas do YouTube no Spotify:** em **console.cloud.google.com**, crie um projeto, ative **YouTube Data API v3** e crie uma chave de API.
+  Na Cloudflare, adicione o segredo `YOUTUBE_API_KEY` com essa chave e implante de novo. A cota grátis do Google dá cerca de 100 buscas por dia.
+- **Imagens:** usam a Workers AI da Cloudflare, que já vem ligada pelo `wrangler.toml` e tem uma cota grátis diária.
+- No iPhone: abra no Safari e toque em **Compartilhar → Adicionar à Tela de Início**.
+- No site, tudo fica salvo **no aparelho**. Faça cópias em **Ajustes → Geral**.
