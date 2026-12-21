@@ -88,6 +88,45 @@ const ImgGen = {
   }
 };
 
+/* ---------- Fotos de perfil ---------- */
+const Faces = {
+  cast: "stefansalvatore damonsalvatore elenagilbert bonniebennett carolineforbes klausmikaelson elijahmikaelson rebekahmikaelson kolmikaelson hayleymarshall mattdonovan tylerlockwood alaricsaltzman freyamikaelson hopemikaelson davinaclaire marcelgerard camilleoconnell jeremygilbert jennasommers".split(" "),
+  pool: { f: 16, m: 16, s: 4, h: 4, n: 8 },
+  men: new Set("liam tobias lucas jordan caleb declan mateo ethan owen travis wesley andre rafael rafa dante hugo noah tomas tomaz walt marcos caio mateus tito theo gabriel pedro joao enzo heitor davi jake tyler mason logan dylan aiden miles leo tavares bruno felipe gustavo thiago tiago diego daniel david james john jack ryan kevin chris mark paul luke adam alex sam ben max henry oliver oscar victor vitor andrew michael nick josh matt peter carlos jose luis miguel antonio francisco andres igor renan vinicius arthur bernardo samuel nathan eli isaac jonas kai marcus omar ravi yusuf wei kenji".split(" ")),
+  women: new Set("tessa hannah lily molly aaliyah phoebe zoe imani jess becca stella helena hazel jade ruby lari dani nina bia duda manu isa grace harper chloe paige brooke yasmin leticia raquel beatriz alice agnes iris ines megan lauren rachel nicole claire jane kate anne marie sophie charlotte scarlett madison abigail heather jennifer elizabeth violet ivy quinn robin mei yuki".split(" ")),
+  key: n => norm(n).replace(/[^a-z0-9]/g, ""),
+  of(name) { const k = this.key(name); return this.cast.includes(k) ? "~" + k : null; },
+  kind(name, bio) {
+    const old = /^(dona|sr|seu|vov|dr)\b/i.test(name) || /\b(av[óô]|aposentad|bisav)/i.test(bio || ""), w = norm(name).split(/[^a-z]+/).filter(x => !["dona", "sr", "seu", "dr", "dra", "vo"].includes(x))[0] || "";
+    const g = /^dona\b/i.test(name) ? "f" : this.men.has(w) ? "m" : this.women.has(w) || /(a|elle|ette|ine|lyn|issa)$/.test(w) ? "f" : /(o|os|son|ton|ck|rd)$/.test(w) ? "m" : "n";
+    return old ? { f: "s", m: "h", n: "n" }[g] : g;
+  },
+  /* Escolhe a menos usada, para o mesmo rosto demorar a se repetir */
+  pick(p) {
+    let k = this.kind(p.name, p.bio); if ((k === "f" || k === "m") && Math.random() < .14) k = "n";
+    const n = {}; S.people.list.forEach(x => { if (x.photo?.[0] === "~") n[x.photo] = (n[x.photo] || 0) + 1; });
+    const l = Array.from({ length: this.pool[k] }, (_, i) => "~" + k + (i + 1)), min = Math.min(...l.map(x => n[x] || 0)); return pick(l.filter(x => (n[x] || 0) === min));
+  },
+  person(p) { if (p.photo || p.ph0) return; p.ph0 = 1; const c = S.chars.list.find(c => norm(c.name) === norm(p.name)); p.photo = c?.photo || this.of(p.name) || this.pick(p); },
+  char(c) { if (c.photo || c.ph0) return; const f = this.of(c.name); if (f) { c.ph0 = 1; c.photo = f; } },
+  all() {
+    S.chars.list.forEach(c => this.char(c)); S.chars.sug.forEach(s => s.photo ||= this.of(s.name));
+    for (const p of S.people.list) { if (p.user === S.ig.me.user || norm(p.name) === norm(S.core.name)) { const o = who(localPerson()); p.name = o.name + " "; p.user = o.user + "_"; p.name = p.name.trim(); p.photo = null; p.ph0 = 0; } this.person(p); } save();
+  },
+  /* Personagem que não tem foto pronta ganha uma criada pela descrição, uma única vez */
+  next: 0, busy: false,
+  async make() {
+    if (this.busy || !S?.core.done || !G.pass || !Auto.max() || !ImgGen.ok() || !net() || Date.now() < Math.max(this.next, Auto.pause)) return;
+    const c = S.chars.list.find(c => !c.photo && !c.ph0 && c.got); if (!c) return; this.busy = true; const rid = G.active;
+    const job = Auto.chain.then(async () => {
+      if (G.active !== rid || c.photo) return;
+      try { const id = await ImgGen.make(`Social media profile picture, head and shoulders, face centered, everyday place that suits the person. The person: ${looks(c)}`, { src: "c:" + c.id, cap: c.name, gallery: false, ratio: "1:1" }); c.ph0 = 1; if (!c.photo) c.photo = id; }
+      catch (e) { console.warn("rosto", e); if (ImgGen.paid) c.ph0 = 1; this.next = Date.now() + 10 * MIN; }
+    });
+    Auto.chain = job.catch(() => null); await job.catch(() => null); this.busy = false; save(); R();
+  }
+};
+
 /* ---------- Pessoas ---------- */
 const char = id => S.chars.list.find(c => c.id === id);
 function who(w) {
@@ -100,7 +139,7 @@ const slug = s => norm(s).replace(/ /g, "") || "user" + Math.floor(rnd(100, 999)
 function mkPerson(name, user, o = {}) {
   user = String(user || slug(name)).replace(/^@/, "").replace(/[^\w.]/g, "").toLowerCase().slice(0, 30) || slug(name);
   let p = S.people.list.find(x => x.user === user);
-  if (!p) { p = { id: uid(), name: String(name || user).slice(0, 40), user, bio: o.bio || "", photo: null, fol: Math.floor(Math.pow(10, rnd(1.6, 3.8))), ver: !!o.ver }; S.people.list.push(p); if (S.people.list.length > 500) trimPeople(); }
+  if (!p) { p = { id: uid(), name: String(name || user).slice(0, 40), user, bio: o.bio || "", photo: null, fol: Math.floor(Math.pow(10, rnd(1.6, 3.8))), ver: !!o.ver }; Faces.person(p); S.people.list.push(p); if (S.people.list.length > 500) trimPeople(); }
   return "p:" + p.id;
 }
 function trimPeople() { const used = JSON.stringify([S.ig, S.tt, S.x, S.chats, S.notifs.list]); S.people.list = S.people.list.filter((p, i, a) => i > a.length - 200 || used.includes(p.id)); }
@@ -117,7 +156,7 @@ const randomFan = () => { const l = S.people.list; return l.length > 25 && Math.
 function newChar(o) {
   const c = { id: uid(), name: "", age: "", desc: "", photo: null, user: "", bio: "", phone: "", rel: "", p: {}, got: false, mem: [], album: [], nets: { wa: false, ig: false, tt: false, x: false, sms: false }, ver: false, fol: 0, ing: 0, music: null, ...o };
   if (!c.user) c.user = slug(c.name); if (!c.phone) c.phone = newPhone(); if (!c.fol) c.fol = Math.floor(rnd(300, 2400));
-  S.chars.list.push(c); save(); return c;
+  if (!c.ph0) Faces.char(c); S.chars.list.push(c); save(); return c;
 }
 function newPhone() {
   const c = norm(S.core.loc.country); const d = n => Array.from({ length: n }, () => Math.floor(rnd(0, 10))).join("");
@@ -284,6 +323,8 @@ const onNet = n => S.chars.list.filter(c => c.nets[n]);
 function resolveWho(q, n) {
   if (typeof q === "string") { const c = char(q.replace(/^c:/, "").replace(/[\[\]]/g, "")) || S.chars.list.find(c => norm(c.name) === norm(q) || c.user === q.replace("@", "")); return c ? "c:" + c.id : /^(?=.*\d)[a-z0-9]{9,}$/.test(q.replace(/^[cp]:/, "")) || !q.trim() ? localPerson() : mkPerson(q, q); }
   if (q?.id && char(String(q.id).replace(/^c:/, ""))) return "c:" + String(q.id).replace(/^c:/, "");
+  const nm = norm(q?.nome || ""), us = String(q?.user || "").replace("@", "").toLowerCase(), k = S.chars.list.find(c => (nm && norm(c.name) === nm) || (us && c.user === us)); if (k) return "c:" + k.id;
+  if ((nm && nm === norm(S.core.name)) || (us && us === S.ig.me.user)) return localPerson(); // ninguém se passa por você
   return q?.nome || q?.user ? mkPerson(q.nome || q.user, q.user, q) : localPerson();
 }
 const flat = cs => cs.flatMap(c => [c, ...(c.r || [])]);
@@ -466,7 +507,7 @@ JSON: {"pais":"país em português (se o lugar for fictício, o país onde ficar
   } catch (e) { S.core.setupErr = aiErr(e); save(); R(); }
   refreshWeather();
 }
-function addSug(l) { for (const s of l || []) if (s?.nome && ![...S.chars.sug, ...S.chars.list].some(x => norm(x.name) === norm(s.nome))) S.chars.sug.push({ id: uid(), name: String(s.nome), user: String(s.user || slug(s.nome)).replace(/[^\w.]/g, "").toLowerCase(), bio: String(s.bio || ""), desc: String(s.quem || ""), photo: null }); }
+function addSug(l) { for (const s of l || []) if (s?.nome && ![...S.chars.sug, ...S.chars.list].some(x => norm(x.name) === norm(s.nome))) S.chars.sug.push({ id: uid(), name: String(s.nome), user: String(s.user || slug(s.nome)).replace(/[^\w.]/g, "").toLowerCase(), bio: String(s.bio || ""), desc: String(s.quem || ""), photo: Faces.of(s.nome) }); }
 async function moreSug() { const r = await AI.json(`${meText()}\nSugira 10 pessoas/personagens deste universo para ela seguir, fiéis à obra citada, diferentes destes: ${[...S.chars.sug, ...S.chars.list].map(c => c.name).join(", ")}.\nJSON: [{"nome":"","user":"sem @","bio":"","quem":"quem é e qual versão, uma frase"}]`); addSug(r); save(); R(); }
 function takeSug(id, net) { const s = S.chars.sug.find(x => x.id === id); if (!s) return null; S.chars.sug = S.chars.sug.filter(x => x !== s); const c = newChar({ name: s.name, user: s.user, bio: s.bio, desc: s.desc, photo: s.photo }); if (net) c.nets[net] = true; save(); return c; }
 

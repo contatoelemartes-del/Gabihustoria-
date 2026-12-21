@@ -195,7 +195,7 @@ const Store = {
     if (o.chars && !o.nav) o.nav = b.nav;
     S = fill(b, o);
     for (const s of SECTIONS) if (!o[s]) this.last[rid + "/" + s] = JSON.stringify(S[s]); // parte que não veio nunca é gravada em branco por cima da conta
-    healNets();
+    healNets(); if (S.core.done) Faces.all();
   },
   later() { if (this.cloud) { clearTimeout(this.pushT); this.pushT = setTimeout(() => this.push(), 5000); } },
   ref(id) { return this.cloud.db.doc(this.cloud.base + "/" + id); },
@@ -276,7 +276,7 @@ const Photos = {
   url: {}, loading: {}, assets: null,
   async initAssets() { if (SITE) return; try { this.assets = await claude.use("assets"); } catch { } if (this.assets) this.syncAll(); },
   get(id) {
-    if (!id) return "";
+    if (!id) return ""; if (id[0] === "~") return "fotos/" + id.slice(1) + ".jpg"; // foto de perfil que já vem com o app
     if (this.url[id]) return this.url[id];
     if (!this.loading[id]) this.loading[id] = this.load(id);
     return "";
@@ -287,6 +287,7 @@ const Photos = {
     delete this.loading[id]; if (this.url[id]) R();
   },
   async blob(id) {
+    if (id?.[0] === "~") { try { const r = await fetch(this.get(id)); return r.ok ? await r.blob() : null; } catch { return null; } }
     const b = await IDB.get("blobs", id).catch(() => null); if (b) return b;
     const a = S?.photos.reg[id]?.asset; if (a) { try { const r = await fetch("/_blob/" + a); if (r.ok) return await r.blob(); } catch { } } return null;
   },
