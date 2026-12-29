@@ -11,7 +11,7 @@ const ls = { g: k => { try { return localStorage.getItem(k); } catch { } }, s: (
 
 /* ---------- estado e salvamento: um documento por item, privado de quem abre ---------- */
 let D = {}, col = null, pronto = false, sample = null, mcp = null, assets = null, down = null, busca = false;
-const fila = {};
+const fila = {}, pend = {};
 const lista = k => Object.entries(D).filter(([, d]) => d.kind === k).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.at || 0) - (a.at || 0));
 const cfg = () => ({ nome: 'você', arroba: M.perfil?.username || '', nicho: '', tom: '', cidade: '', cor: '#d6568c', ...D.cfg });
 function salvar(id, dados) {
@@ -22,7 +22,8 @@ function salvar(id, dados) {
 function apagar(id) { delete D[id]; desenha(); return grava(id); }
 function grava(id) { // uma gravação por vez em cada item
   if (!col) { ls.s('central', JSON.stringify(D)); return Promise.resolve(); }
-  return fila[id] = (fila[id] || Promise.resolve()).then(() => D[id] ? col.doc(id).set(D[id]) : col.doc(id).delete()).catch(e => { diz(e.code === 'quota_exceeded' ? 'o espaço da central encheu: apague posts antigos' : 'não consegui salvar agora. sua mudança ainda está na tela, tente de novo'); });
+  pend[id] = (pend[id] || 0) + 1; // enquanto grava, o que está na tela vale mais que a cópia do servidor
+  return fila[id] = (fila[id] || Promise.resolve()).then(() => D[id] ? col.doc(id).set(D[id]) : col.doc(id).delete()).catch(e => { diz(e.code === 'quota_exceeded' ? 'o espaço da central encheu: apague posts antigos' : 'não consegui salvar agora. sua mudança ainda está na tela, tente de novo'); }).finally(() => { if (!--pend[id]) delete pend[id]; });
 }
 let some; function diz(t, fixo, botao = '') { const s = $('st'); s.hidden = !t; s.innerHTML = h(t) + botao; clearTimeout(some); if (t && !fixo) some = setTimeout(() => s.hidden = true, 5000); }
 
@@ -285,5 +286,5 @@ usa('mcp').then(m => { mcp = m; if (m) { agenda(); correio(); metricas(); } dese
   const [db, user] = await Promise.all([usa('db'), usa('user')]), id = db && await user?.id();
   if (!id) { try { D = JSON.parse(ls.g('central') || '{}'); } catch { } pronto = true; faixa(); desenha(); diz('aberta fora do Claude: o que você fizer fica só neste aparelho'); return; }
   col = db.collection('data/users/' + id); const t = setTimeout(() => diz('seus dados estão demorando pra abrir...', true), 10000);
-  col.onSnapshot(s => { if (s.metadata.hasPendingWrites) return; const N = {}; s.docs.forEach(d => N[d.id] = d.data()); if (aberto && !N[aberto] && D[aberto] && !D[aberto].slides) N[aberto] = D[aberto]; const pri = !pronto; D = N; if (!s.metadata.fromCache && pri) { pronto = true; clearTimeout(t); diz(''); } if (pri) faixa(); desenha(); }, e => { clearTimeout(t); col = null; diz('perdi a conexão com seus dados. recarrega a página', true); pronto = false; });
+  col.onSnapshot(s => { if (s.metadata.hasPendingWrites) return; const N = {}; s.docs.forEach(d => N[d.id] = d.data()); for (const k in pend) D[k] ? N[k] = D[k] : delete N[k]; if (aberto && !N[aberto] && D[aberto] && !D[aberto].slides) N[aberto] = D[aberto]; const pri = !pronto; D = N; if (!s.metadata.fromCache && pri) { pronto = true; clearTimeout(t); diz(''); } if (pri) faixa(); desenha(); }, e => { clearTimeout(t); col = null; diz('perdi a conexão com seus dados. recarrega a página', true); pronto = false; });
 })();
