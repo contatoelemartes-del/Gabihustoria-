@@ -12,3 +12,7 @@ O mesmo `index.html` roda em dois lugares:
 Modelos no site: narrador no Opus 5.5 (ou Sonnet 5.5 no modo econômico), DMs e posts no Sonnet 5.5, respostas curtas no Haiku 5.5.
 
 Para rodar localmente: crie `.dev.vars` com `ANTHROPIC_API_KEY` e `APP_PASSWORD`, depois `npm install && npm run dev`.
+
+## Refrão
+
+Jogo original de carreira musical, independente do RPG, em [refrao/index.html](refrao/index.html). Basta abrir o arquivo no navegador; o progresso fica salvo no aparelho.
