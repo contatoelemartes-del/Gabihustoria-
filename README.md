@@ -15,4 +15,4 @@ Para rodar localmente: crie `.dev.vars` com `ANTHROPIC_API_KEY` e `APP_PASSWORD`
 
 ## Refrão
 
-Simulador realista e original de carreira musical, independente do RPG, em [refrao/index.html](refrao/index.html). Basta abrir o arquivo no navegador; o progresso fica salvo no aparelho.
+Simulador realista e original de carreira musical, independente do RPG, em [refrao/index.html](refrao/index.html). Basta abrir o arquivo no navegador; no artefato do Claude o progresso fica salvo na conta; fora dele, só no aparelho.
