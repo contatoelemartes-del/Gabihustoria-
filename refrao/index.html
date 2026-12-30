@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Refrão</title>
-<meta name="claude:search" content="Simulador realista de carreira musical em português. A pessoa administra uma artista independente dia a dia: escreve, grava, mixa, agenda lançamentos, vende ingressos, responde propostas e acompanha streams, royalties e parada. Visual escuro e sóbrio, com foto e capas próprias. Music career simulator, artist management tycoon.">
+<meta name="claude:search" content="Simulador realista de carreira musical em português. A pessoa administra uma artista independente dia a dia: escreve, grava, mixa, agenda lançamentos, vende ingressos, responde convites, usa redes sociais, faz amizade por DM com famosas em conversas fictícias e acompanha streams, royalties e parada. Visual escuro e sóbrio, com foto e capas próprias. Music career simulator, artist management tycoon.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#0f1012;--sup:#191b1e;--lin:#2d3035;--ink:#f3f2ef;--mut:#a9acb1;--az:#8fb8ff;--bom:#8fd3a5;--ruim:#ff9c8c}
@@ -59,6 +59,13 @@ dialog h2{margin-top:0;font-size:24px}
 .bt{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.bt button{flex:1 1 130px}
 .ck{display:flex;gap:12px;align-items:center;min-height:44px;margin:0}.ck input{width:20px;height:20px}
 .cap{width:150px;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;margin-top:8px}
+h2+.kp{margin-top:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 0 10px}.seg button{padding:9px 4px;font-size:15px}.seg [aria-pressed=true]{background:var(--ink);color:#111}
+.ava{width:44px!important;height:44px!important;border-radius:50%!important;object-fit:cover;flex:none;display:grid;place-items:center;background-size:cover;color:#fff!important;font-weight:600;text-shadow:0 1px 3px #000}
+.po{padding:18px 0;border-bottom:1px solid var(--lin)}.po>img{width:100%;max-width:460px;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.q{display:flex;gap:12px;align-items:center;margin-bottom:10px}.q small{display:block}
+.r.al{align-items:flex-start}.r p{margin:2px 0;font-weight:400}
+.man{border-bottom:1px solid var(--lin);padding-bottom:14px}.man h2{font-size:28px;margin:14px 0 6px}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;margin:14px 0;overflow-wrap:anywhere}.chat p{margin:0;background:var(--lin);border-radius:12px;padding:9px 13px;max-width:84%;align-self:flex-start}.chat .eu{background:var(--az);color:#0b1526;align-self:flex-end}
 #av{position:fixed;z-index:4;left:16px;right:16px;bottom:76px;max-width:480px;margin:auto;background:var(--ink);color:#111;border-radius:8px;padding:12px 16px;visibility:hidden;pointer-events:none}
 @media(max-width:560px){dialog{margin:auto 0 0;border-radius:14px 14px 0 0;width:100vw}}
 </style>
@@ -80,7 +87,7 @@ const data=d=>new Date(2027,0,4+d);
 
 const GEN=['Pop','R&B','Funk','Sertanejo','Rap','MPB','Rock','Piseiro','Indie','Eletrônica'];
 const CID={'São Paulo':.24,'Rio de Janeiro':.15,'Belo Horizonte':.12,'Salvador':.1,'Recife':.09,'Porto Alegre':.08,'Curitiba':.08,'Fortaleza':.08,'Belém':.06};
-const PLAT=[['Ondo',.48,.011],['Vitro Vídeo',.24,.006],['Faixa',.22,.021],['Maré',.06,.017]];
+const PLAT=[['Spotify',.48,.011],['YouTube',.24,.006],['Apple Music',.2,.021],['Deezer',.08,.019]];
 const PROD=[['Você, no quarto',0,0,30,'Notebook, interface emprestada e cobertor na parede'],['Bia Kessler',380,0,48,'Home studio, rápida e honesta'],['Davi Monjardim',2200,.15,66,'Produziu metade da cena independente'],['Estúdio Aroeira',11000,.1,80,'Sala grande, banda de apoio, engenheiro fixo'],['Helena Varga',65000,.2,93,'Assina discos premiados']];
 const MIX=[['Você mesmo',0,1,28],['Nando Prates',260,4,50],['Sala Norte',1700,7,72],['Otto Lindgren',9500,12,92]];
 const CASAS=[['Porão Aurora','São Paulo',80,300,20],['Casa Miúda','Belo Horizonte',180,900,30],['Clube Ressaca','Rio de Janeiro',450,3500,50],['Teatro Calunga','Recife',900,9000,70],['Galpão Araucária','Curitiba',2500,32000,90],['Concha do Farol','Salvador',6000,95000,110],['Ginásio Ipê','São Paulo',16000,360000,150],['Estádio Beira-Lago','Porto Alegre',42000,1250000,210]];
@@ -95,9 +102,9 @@ let S=null,tab='hoje',tm=0,avisou=false;
 function novo(o){
   const s={v:2,name:o.name,gen:o.gen,city:o.city,photo:null,ph:{},seed:Math.floor(R(1,1e6)),d:0,h:5,job:true,cash:620,en:85,voz:90,comp:24,vocal:26,palco:18,fans:38,seg:210,songs:[],rel:[],shows:[],inbox:[],news:[],led:[],hist:[],pend:[0,0],total:0,best:999,lot:0,est:0,pre:0,mar:[],label:null,id:1,posts:0,chart:[],riv:[]};
   for(let i=0;i<70;i++)s.riv.push(rival(35e3*Math.pow(260,i/69)));
-  return s;
+  return migra(s);
 }
-const rival=b=>({t:pick(TIT),a:pick(RIV),b,k:R(.6,1.3),seed:Math.floor(R(1,1e6))});
+const rival=b=>({t:pick(TIT),a:b>9e5?pick(FAM.filter(f=>f[1]>3e4))[0]:pick(RIV.concat(FAM.filter(f=>!f[2]).map(f=>f[0]))),b,k:R(.6,1.3),seed:Math.floor(R(1,1e6))});
 const nota=m=>m.c*.4+m.p*.3+m.x*.3;
 const mensais=()=>sum(S.hist.slice(-28))/2.7;
 const fatia=c=>(CID[c]+(c===S.city?.25:0))/1.25;
@@ -122,7 +129,7 @@ function postar(tipo){
 function abre(){usa(4,16);const g=R(2,7)+S.palco*.14;S.fans+=g;S.seg+=g*2;S.voz=lim(S.voz-6);S.palco=lim(S.palco+1.6*(1-S.palco/110));return g}
 function lancar(r){
   r.out=true;const ms=r.songs.map(i=>S.songs.find(m=>m.id===i)),q=sum(ms.map(nota))/ms.length;r.q=q;
-  ms.forEach((m,i)=>{m.st='lancada';m.rd=S.d;m.ad=r.v*1.7/ms.length;m.foco=i===0||ms.length<3?1:.55;
+  ms.forEach((m,i)=>{m.st='lancada';m.rd=S.d;m.ad=r.v*1.7/ms.length;m.foco=i===0||ms.length<3?1:.55;if(!i||m.feat)apoio(m);
     const ch=lim((nota(m)-40)/70+(r.lead>=14?.15:-.25)+(S.label?.15:0),.01,.85);
     if(Math.random()<ch*(i?.5:1)){m.pl=R(90,420)*(nota(m)/50)+Math.pow(S.fans,.72)*R(.6,1.6);noticia(`"${m.t}" entrou em playlist editorial`,`A curadoria da ${pick(PLAT)[0]} incluiu a faixa por algumas semanas.`)}});
   const n=lim(q+R(-9,9),10,98);r.nota=Math.round(n)/10;
@@ -162,6 +169,7 @@ function dia(){
     const ant=S.best;S.chart=S.riv.map(r=>({t:r.t,a:r.a,n:r.b*r.k,seed:r.seed})).concat(S.songs.filter(m=>m.st==='lancada').map(m=>({t:m.t,a:S.name,n:sum(m.wk),id:m.id}))).sort((a,b)=>b.n-a.n).slice(0,50);
     S.chart.forEach((c,i)=>{if(c.id){const m=S.songs.find(m=>m.id===c.id);m.pk=Math.min(m.pk,i+1);S.best=Math.min(S.best,i+1)}});if(S.best<ant)ev(`Nova melhor posição: ${S.best}º no Top 50`,'A parada nacional é atualizada toda segunda.')}
   if(D.getMonth()===11&&dm===10){const l=S.rel.filter(r=>r.out&&S.d-r.d<340);if(l.length&&S.fans>2e4){const r=l.reduce((a,b)=>b.q>a.q?b:a),g=r.q+Math.log10(S.fans)*5>R(88,122);if(g){S.pre++;S.fans*=1.05}ev(g?`"${r.t}" venceu o Prêmio Cena`:`"${r.t}" foi indicado ao Prêmio Cena`,g?'Lançamento do ano, segundo a crítica.':`${pick(RIV)} levou a estatueta.`)}}
+  vida(nv);
   S.inbox=S.inbox.filter(o=>o.ate>=S.d);if(Math.random()<.14){const o=proposta();if(o){S.inbox.unshift(o);nv.push('Nova mensagem: '+o.t)}}
   if(S.en<12){ev('Você está no limite','Exaustão. Hoje só há 2 horas úteis.')}
   for(const m of MARCO)if(!S.mar.includes(m[0])&&m[2]()){S.mar.push(m[0]);ev('Marco: '+m[1])}
@@ -169,7 +177,7 @@ function dia(){
 }
 function proposta(){
   const b={id:S.id++,ate:S.d+Math.floor(R(4,9))},o=[];const lp=S.songs.filter(m=>m.st==='lancada');
-  o.push({k:'ent',de:'Rádio Paralela',t:'Entrevista ao vivo',x:'Queremos você no programa de sexta. São 3 horas, sem cachê, com boa audiência local.'});
+  convites(o);
   o.push({k:'caso',de:'Renata, cerimonialista',t:'Voz e violão em casamento',v:Math.round(R(350,900)),x:'Repertório de covers, 4 horas no sábado. Pagamento na hora.'});
   if(lp.length)o.push({k:'sync',de:'Agência Trilho',t:'Música em comercial',v:Math.round(500+Math.pow(S.fans,.75)*R(3,7)),x:`Queremos licenciar "${lp[0].t}" por seis meses para uma campanha.`});
   if(S.fans>400)o.push({k:'abre',de:'Produção de '+pick(RIV),t:'Show de abertura',v:Math.round(R(200,600)),x:'30 minutos de palco antes da atração principal. Ajuda de custo e público novo.'});
@@ -177,15 +185,126 @@ function proposta(){
   return{...b,...pick(o)};
 }
 function aceitar(o){
-  const tira=()=>S.inbox=S.inbox.filter(x=>x!==o),h={ent:3,caso:4,abre:5}[o.k]||0;if(S.h<h)return`Isso pede ${h} horas livres hoje.`;
+  const tira=()=>S.inbox=S.inbox.filter(x=>x!==o),h={tv:3,evt:4,caso:4,abre:5}[o.k]||0;if(S.h<h)return`Isso pede ${h} horas livres hoje.`;
   tira();if(h)usa(h,h*4);
-  if(o.k==='ent'){const g=8+S.fans*R(.01,.03);S.fans+=g;S.seg+=g*2;return`Boa conversa. Cerca de ${num(g)} novos fãs.`}
+  if(o.k==='tv'){const g=(8+S.fans*.03)*o.mu;S.fans+=g;return`Cerca de ${num(g)} novos fãs.`}
+  if(o.k==='ent')return'Boa conversa no ar.';
+  if(o.k==='evt'){const g=S.fans*.01+20;S.seg+=g*3;S.fans+=g;if(o.n){const c=dmDe(o.n);c.af=lim(c.af+12);c.ult=S.d;c.novo=1;c.ms.push({t:'Amei te conhecer no evento! Salvei seu contato aqui.',d:S.d});noticia(`${S.name} e ${o.n} posam juntas`,o.t.replace('Convite: ','')+' reuniu nomes da música.');return`Você conheceu ${o.n}. Ela já mandou uma DM.`}return'Boas fotos e bons contatos.'}
   if(o.k==='lab'){S.label={n:o.n,sh:o.sh,rec:o.v,left:3};lanc(o.v,`Adiantamento: ${o.n}`);noticia(`Contrato assinado com a ${o.n}`,`${o.sh*100}% dos royalties para você, por 3 lançamentos.`);return'Contrato assinado.'}
   lanc(o.v,o.t);if(o.k==='caso'){S.voz=lim(S.voz-8);S.palco=lim(S.palco+1)}
   if(o.k==='sync'){S.songs.find(m=>m.st==='lancada').vir+=o.v*.6}
   if(o.k==='abre'){const g=R(40,120)*(.5+S.palco/60);S.fans+=g;S.palco=lim(S.palco+2);return`${rs(o.v)} e cerca de ${num(g)} novos fãs.`}
   return`${rs(o.v)} na conta.`;
 }
+/* ---------- vida pública ---------- */
+/* nome, público para ela te notar, internacional, gênero */
+const FAM=[['Duda Beat',2500,0,'Pop'],['Marina Sena',6000,0,'Pop'],['Liniker',1e4,0,'MPB'],['Gloria Groove',2e4,0,'Pop'],['Luísa Sonza',35e3,0,'Pop'],['IZA',45e3,0,'R&B'],['Ludmilla',7e4,0,'Funk'],['Ana Castela',8e4,0,'Sertanejo'],['Anitta',15e4,0,'Funk'],['Olivia Rodrigo',2e5,1,'Pop'],['SZA',25e4,1,'R&B'],['Doja Cat',3e5,1,'Rap'],['Sabrina Carpenter',35e4,1,'Pop'],['Dua Lipa',45e4,1,'Pop'],['Billie Eilish',6e5,1,'Pop'],['Taylor Swift',1e6,1,'Pop']];
+const FIC='Ficção: as artistas reais não participam do jogo. Conversas, músicas e acontecimentos são inventados.';
+const fama=()=>S.fans+S.seg*.3,fam=n=>FAM.find(f=>f[0]===n);
+const NIV=a=>a>=80?'Melhor amiga':a>=55?'Amiga':a>=30?'Colega':a>=8?'Contato':'Desconhecida';
+const FA=['bia.ouve','joaodovinil','carol_mkt','th_almeida','nanda.rj','pedrofones','lari.compoe','gui_naestrada','ju.playlist','rapha_ctba'];
+const FALA={
+ oi:['Oi, passando para dizer que admiro muito o seu trabalho.',['Que carinho! Vou ouvir o seu também.','Obrigada, de verdade. Hoje eu precisava ler isso.','Ahh, obrigada! Já tinha visto seu nome por aí.','Muito gentil. Como está a sua fase?'],5,0],
+ vida:['Como você está? Semana corrida por aqui.',['Corrida demais! Ontem dormi quatro horas. E você, está se cuidando?','Estou em casa, finalmente. Fiz comida e desliguei o celular.','Meio cansada de avião, mas feliz. Me conta de você.','Escrevendo muito e gostando de pouco. Normal, né?'],6,8],
+ dica:['Posso te pedir um conselho sobre a carreira?',['Leia o contrato inteiro. Depois leia de novo com advogado.','Não grave doente. A voz cobra depois.','Guarde as músicas ruins. Às vezes o melhor verso está numa delas.','Escolha bem quem fica perto quando dá errado.'],5,8],
+ som:['Olha a minha música nova, queria saber o que você acha.',['Ouvi três vezes seguidas. O segundo verso é muito bom.','Gostei! Eu deixaria a voz mais na frente.','Isso tem cara de música de estrada. Adorei.','Mandei para uma amiga e ela já salvou.'],7,8],
+ cafe:['Bora tomar um café quando der?',['Bora! Quinta estou livre. Conheço um lugar sossegado.','Topo. Sem falar de trabalho na primeira meia hora.','Sim! Eu levo a fofoca, você leva o bolo.'],12,30],
+ show:['Quer ir ao meu próximo show? Seu nome fica na porta.',['Eu vou! Quero ver do lado do palco.','Vou dar um jeito na agenda, prometo.','Já avisei todo mundo que estou ocupada nesse dia.'],9,40],
+ feat:['Tenho uma música que é a sua cara. Grava comigo?',['Eu quero! Manda a guia que eu gravo esta semana.','Aceito. Já estou com uma ideia para o segundo verso.','Finalmente você pediu! Vamos.'],12,55]};
+const BOT={oi:'Elogiar o trabalho',vida:'Perguntar como ela está',dica:'Pedir um conselho',som:'Mandar uma música',cafe:'Chamar para um café',show:'Convidar para o show',feat:'Propor uma parceria'};
+const MARCA=[['Refri Tropicana do Sul','bebida'],['Loja Avesso','moda'],['Cosméticos Jambu','beleza'],['Fones Pulsar','tecnologia'],['Banco Girassol','banco digital'],['Tênis Passada','esporte'],['Hemocentros do Brasil','doação de sangue',1],['Rede Escola Aberta','aulas de música',1]];
+const TV=[['Rádio Paralela','Entrevista ao vivo',0,1],['Podcast Lado B','Conversa de duas horas',2500,1.6],['Revista Contratempo','Matéria de capa',3e4,2],['Talk show Meia-Noite e Meia','Entrevista na TV',5e4,2.6],['Programa Domingo em Casa','Participação em rede nacional',15e4,3.4],['The Harbour Late Show, Nova York','Primeira entrevista internacional',6e5,4.5]];
+const EVT=[['Pré-estreia de cinema',8e3],['Desfile em São Paulo',25e3],['Festa pós-premiação',6e4],['Jantar beneficente',12e4],['Tapete vermelho em Los Angeles',4e5]];
+const PERG=[
+ ['De onde vem o que você escreve?',[['Da minha vida, sem filtro',3,'abre o jogo sobre letras autobiográficas'],['De conversas que ouço na rua',2,'conta que escreve ouvindo estranhos'],['Prefiro não explicar',1,'mantém mistério sobre as letras']]],
+ ['Você se compara com outras cantoras?',[['Aprendo com todas elas',3,'elogia colegas e recusa rivalidade'],['Só comigo mesma',2,'diz que só compete consigo mesma'],['Sou melhor que muita gente',R=>Math.random()<.45?4:-2,'divide a internet com resposta ousada']]],
+ ['Como você lida com as críticas?',[['Leio, aprendo e sigo',3,'fala com maturidade sobre críticas'],['Bloqueio e durmo bem',2,'arranca risadas ao falar de críticas'],['Crítico não entende nada',-1,'compra briga com a crítica']]],
+ ['Está namorando?',[['Hoje eu vim falar de música',2,'desvia de pergunta sobre vida pessoal'],['Com o estúdio, serve?',3,'brinca sobre vida amorosa e viraliza'],['Próxima pergunta',0,'encerra assunto em entrevista']]],
+ ['O dinheiro mudou você?',[['Que dinheiro?',3,'brinca sobre dinheiro na música'],['Mudou os problemas',3,'faz desabafo sincero sobre fama'],['Não falo disso',0,'evita falar de dinheiro']]],
+ ['Qual é o maior sonho agora?',[['Lotar um estádio',2,'mira os estádios'],['Viver disso com paz',3,'emociona ao falar de saúde mental'],['Uma carreira fora do país',2,'planeja carreira internacional']]]];
+let soc='insta';
+function migra(s){
+  const p={ig:[],tl:[],dm:{},camp:[],pub:[],tseg:Math.round(s.seg*.4),tw:0};for(const k in p)if(!(k in s))s[k]=p[k];
+  if(!s.fv){s.fv=1;s.riv=s.riv.map(r=>({...rival(r.b),k:r.k}));s.chart=[]}
+  return s;
+}
+const tuita=(w,t,l,f)=>{S.tl.unshift({w,t,l:Math.round(l),f:f||0,d:S.d});S.tl.length=Math.min(S.tl.length,50)};
+const ultima=()=>S.songs.filter(m=>m.st==='lancada').sort((a,b)=>b.rd-a.rd)[0];
+function comentar(){
+  const c=['cada foto um surto','volta pra minha cidade','quando sai música nova?','a legenda sou eu','orgulho de acompanhar desde o começo','esse look, socorro'].sort(()=>Math.random()-.5).slice(0,lim(Math.floor(Math.log10(S.seg+1)),1,4)).map(t=>[pick(FA),t]);
+  for(const n in S.dm)if(S.dm[n].af>=40&&Math.random()<.3){c.unshift([n,pick(['Linda!','Que fase, hein?','Saudade de você.','Tá demais isso.'])]);break}
+  return c;
+}
+function noInsta(tipo,leg,ph){
+  const r=postar(tipo);S.ig.unshift({leg,ph,tipo,seed:Math.floor(Math.random()*1e6),al:r.al,li:Math.round(r.al*(.06+Math.random()*.09)),c:comentar(),d:S.d});
+  S.ig.splice(24).forEach(p=>{if(p.ph)delete S.ph[p.ph]});S.ig.filter(p=>p.ph).slice(12).forEach(p=>{delete S.ph[p.ph];p.ph=null});
+  return r;
+}
+function noTwitter(t){
+  S.tw++;const f=S.tw>3?.2:1,vir=Math.random()<.03*f,al=(20+S.tseg*R(.1,.4))*f*(vir?R(15,40):1);
+  S.tseg+=al*.012;S.fans+=al*.0012;tuita(S.name,t,al*.05,2);
+  if(vir)noticia('Seu tweet virou assunto',`"${t}" passou de ${num(al)} visualizações.`);return{al,vir};
+}
+function dmDe(n){return S.dm[n]||(S.dm[n]={af:0,ms:[],novo:0,vac:0,ult:-9,pend:null})}
+function mandar(n,k,x,song){const c=dmDe(n);c.ms.push({eu:1,t:x||FALA[k][0],d:S.d});c.ms=c.ms.slice(-40);c.ult=S.d;c.pend={k,d:S.d+1+Math.floor(R(0,2.4)),song}}
+function responde(n,ev){
+  const c=S.dm[n],f=fam(n),p=c.pend;c.pend=null;const r=fama()/f[1];
+  if(c.af<8&&(r<.3||Math.random()>.2+r*.5)){c.vac++;if(c.vac>2)c.af=lim(c.af-2);return}
+  let t=pick(FALA[p.k][1]),g=FALA[p.k][2];
+  if(p.k==='feat'){const m=S.songs.find(m=>m.id==p.song);if(!m||m.st==='lancada'||m.feat){t='A música já saiu, né? Me chama na próxima que eu vou.';g=1}else if(Math.random()<.4+c.af/160){m.feat=n;m.c=lim(m.c+4);if(m.p)m.p=lim(m.p+6);m.cut=Math.min(.6,m.cut+.15);noticia(`${n} grava com ${S.name}`,`A parceria em "${m.t}" foi confirmada. ${n} fica com 15% dos royalties.`)}else{t='Eu amei, mas estou fechando meu disco. Me chama de novo mais para frente?';g=2}}
+  if(p.k==='cafe'){S.en=lim(S.en+6);if(Math.random()<.5&&S.fans>5e3){S.seg*=1.01;noticia(`${S.name} e ${n} são vistas em café`,'As duas conversaram por mais de uma hora, segundo quem estava no local.')}}
+  if(p.k==='show'&&S.shows.some(s=>!s.fim))S.fans+=Math.min(S.fans*.02,f[1]*.01);
+  c.af=lim(c.af+g*R(.7,1.2)*(1-c.af/160));c.vac=0;c.ms.push({t,d:S.d});c.novo=1;ev.push(`${n} respondeu sua DM`);
+}
+function apoio(m){
+  if(m.feat){const f=fam(m.feat);m.pl+=Math.min(f[1]*.05,600+S.fans*.35);tuita(m.feat,`"${m.t}" já está no mundo. Orgulho de estar nessa com ${S.name}.`,f[1]*.4,1)}
+  for(const n in S.dm)if(n!==m.feat&&S.dm[n].af>=45&&Math.random()<S.dm[n].af/150){m.vir+=Math.min(fam(n)[1]*.03,300+S.fans*.2);tuita(n,`Ouçam "${m.t}", da minha amiga ${S.name}. Só isso.`,fam(n)[1]*.3,1);noticia(`${n} divulga "${m.t}"`,'O post levou novos ouvintes para a faixa.');break}
+}
+function novaCamp(){
+  const m=pick(MARCA),n=Math.floor(R(1,4)),rq=pick([0,1e3,5e3,2e4,1e5,5e5].filter(v=>v<=S.seg*4+1000));
+  return{id:S.id++,m:m[0],a:m[1],soc:m[2]||0,n,rq,v:m[2]?0:Math.round((120+Math.pow(Math.max(rq,S.seg*.7),.72)*R(3,6))*n/10)*10,dias:n*5+4,ate:S.d+7};
+}
+function vida(nv){
+  for(const n in S.dm){const c=S.dm[n];if(c.pend&&c.pend.d<=S.d)responde(n,nv);if(S.d-c.ult>45)c.af=Math.max(0,c.af-.15)}
+  if(Math.random()<.035){const o=FAM.filter(f=>fama()>f[1]&&!(S.dm[f[0]]&&S.dm[f[0]].ms.length));if(o.length){const n=pick(o)[0],c=dmDe(n),u=ultima();c.af=10;c.novo=1;c.ult=S.d;c.ms.push({t:u?`Oi! Descobri "${u.t}" hoje e não paro de ouvir. Parabéns.`:'Oi! Seu nome apareceu para mim e fui atrás. Gostei muito.',d:S.d});nv.push(`${n} mandou uma DM`)}}
+  if(data(S.d).getDay()===1||!S.camp.length){S.camp=S.camp.filter(c=>c.ate>S.d);while(S.camp.length<4)S.camp.push(novaCamp())}
+  S.pub=S.pub.filter(p=>{if(p.f>=p.n)return false;if(p.d<S.d){S.seg*=.985;const t=`Campanha perdida: ${p.m}`;noticia(t,'O prazo venceu sem todas as entregas. A marca cancelou o pagamento.');nv.push(t);return false}return true});
+  const u=ultima();
+  if(Math.random()<lim(.04+Math.log10(S.fans+1)*.07,0,.5)){
+    const o=['descobri a '+S.name+' hoje, como ninguém me avisou?',S.name+' ao vivo é outra coisa','alguém marca a '+S.name+' num festival, por favor'];
+    if(u)o.push(`"${u.t}" no repeat desde ontem`,`o refrão de "${u.t}" não sai da minha cabeça`,nota(u)<50?`gosto da ${S.name}, mas a mixagem de "${u.t}"... né`:`"${u.t}" merecia muito mais streams`);
+    tuita(pick(FA),pick(o),R(1,20)+S.fans*R(0,.01));
+  }
+  if(S.fans>1500&&Math.random()<.06)noticia(...pick([[`${S.name} está entre as apostas de ${S.gen} do ano`,'Lista do portal Som na Caixa reúne nomes independentes.'],[`Fãs pedem ${S.name} em festival`,'O nome ficou entre os mais citados nos comentários do evento.'],[`O que ${S.name} está aprontando?`,'Post enigmático fez fãs especularem sobre um novo projeto.'],[`${S.name} é vista saindo de estúdio`,'Equipe não comenta se há disco a caminho.'],[`De ${S.city} para o Brasil: quem é ${S.name}`,'Perfil conta a rotina da artista antes da música.']]));
+  S.tseg+=S.fans*.0003;S.tw=0;
+}
+function convites(o){
+  const f=fama();
+  TV.filter(t=>f>=t[2]).slice(-2).forEach(t=>o.push({k:'tv',de:t[0],t:t[1],mu:t[3],x:'São 3 perguntas ao vivo e 3 horas do seu dia. O que você responder vira manchete.'}));
+  EVT.filter(e=>f>=e[1]).slice(-2).forEach(e=>{const l=FAM.filter(a=>f>a[1]*.25);o.push({k:'evt',de:'Assessoria do evento',t:'Convite: '+e[0],n:l.length?pick(l)[0]:'',x:`Seu nome está na lista.${l.length?' Há outras artistas confirmadas, boa chance de conhecer alguém.':''} São 4 horas.`})});
+}
+function entrevista(o){
+  if(S.h<3)return aviso('Isso pede 3 horas livres hoje.');
+  const qs=PERG.slice().sort(()=>Math.random()-.5).slice(0,3);let pts=0,man='';
+  const vai=i=>{
+    if(i===3){S.inbox=S.inbox.filter(x=>x!==o);usa(3,10);const g=(8+S.fans*.006*pts)*o.mu*(pts<0?.3:1);if(pts>0){S.fans+=g;S.seg+=g*2;S.tseg+=g}else S.fans*=.99;
+      noticia(`${S.name} ${man}`,`Entrevista: ${o.de}.`);tuita(pick(FA),pts>6?`a entrevista da ${S.name} foi TUDO`:`não sei o que achei da entrevista da ${S.name}`,g);
+      ok();return jan(`<h2>Manchete do dia</h2><h3>${esc(S.name)} ${man}</h3><p class="m">${pts>0?`Cerca de ${num(g)} novos fãs.`:'A repercussão foi ruim. Você perdeu 1% dos fãs.'}</p>`,[['Continuar',null,'p']])}
+    return jan(`<h2>${esc(o.de)}</h2><p class="m">Pergunta ${i+1} de 3</p><h3>${qs[i][0]}</h3><div style="margin-top:14px">${qs[i][1].map((a,j)=>`<button class="r" data-r="${j}"><div>${a[0]}</div></button>`).join('')}</div>`,[]),$('dlg').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const a=qs[i][1][b.dataset.r],v=typeof a[1]==='function'?a[1]():a[1];pts+=v;if(!man||Math.random()<.5)man=a[2];vai(i+1)}),false};
+  return vai(0);
+}
+const ini=n=>`<span class="ava" style="background-image:url('${foto(n.length*977+n.charCodeAt(0)*31+n.charCodeAt(1),96,96)}')">${esc(n.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span>`;
+const minha=()=>S.photo&&S.ph[S.photo]?`<img class="ava" src="${esc(S.ph[S.photo])}" alt="">`:ini(S.name+' ');
+const SOC={
+insta(){return`<div class="kp"><div><b>${num(S.seg)}</b><small>seguidores</small></div><div><b>${S.ig.length}</b><small>posts recentes</small></div><div><b>${S.posts}</b><small>nesta semana</small></div></div><button class="p" data-a="postar" ${S.h<1?'disabled':''}>Publicar (1 h)</button>
+  ${S.ig.slice(0,12).map(p=>`<article class="po"><div class="q">${minha()}<div><b>${esc(S.name)}</b><small>${esc(p.tipo)}, ${dt(p.d)}</small></div></div><img src="${esc(p.ph&&S.ph[p.ph]||foto(p.seed,420,420))}" alt="Foto do post"><p><b>${num(p.li)} curtidas</b></p>${p.leg?`<p>${esc(p.leg)}</p>`:''}${p.c.map(c=>`<p class="m"><b>${esc(c[0])}</b> ${esc(c[1])}</p>`).join('')}</article>`).join('')||'<p class="m">Seu perfil está vazio. Publique a primeira foto.</p>'}`},
+twitter(){return`<div class="kp"><div><b>${num(S.tseg)}</b><small>seguidores</small></div></div><label for="tw">O que está acontecendo?</label><textarea id="tw" rows="2" maxlength="280"></textarea><button class="p" data-a="tuitar" style="margin-top:10px">Tweetar</button>
+  ${S.tl.map(t=>`<div class="r al">${t.f===2?minha():ini(t.w+' ')}<div><b>${esc(t.w)}</b>${t.f===1?' <small style="display:inline">artista</small>':''}<p>${esc(t.t)}</p><small>${num(t.l)} curtidas, ${dt(t.d)}</small></div></div>`).join('')||'<p class="m">Ninguém falou de você por aqui ainda.</p>'}`},
+dms(){const f=n=>S.dm[n]||{af:0,ms:[]};return`<p class="m">${FIC}</p>${FAM.slice().sort((a,b)=>(f(b[0]).novo||0)-(f(a[0]).novo||0)||f(b[0]).af-f(a[0]).af||a[1]-b[1]).map(a=>{const c=f(a[0]),u=c.ms[c.ms.length-1];return lin(ini(a[0]),`<b>${esc(a[0])}</b>`,u?esc((u.eu?'Você: ':'')+u.t.slice(0,60)):fama()<a[1]*.3?'Ainda não conhece você':'Pode responder se você escrever',c.novo?'<b class="bom">Nova</b>':NIV(c.af),'dm:'+a[0])}).join('')}`},
+campanhas(){return`${S.pub.length?`<h2>Em andamento</h2>${S.pub.map(p=>lin('',`<b>${esc(p.m)}</b>`,`${p.f} de ${p.n} posts entregues, até ${dt(p.d)}`,p.v?rs(p.v):'Causa')).join('')}<p class="m">Ao publicar no Instagram, escolha a campanha.</p>`:''}<h2>Campanhas abertas</h2>${S.camp.map(c=>lin('',`<b>${esc(c.m)}</b>`,`${esc(c.a)}. ${c.n} ${c.n>1?'posts':'post'} em ${c.dias} dias. ${c.rq?`Pede ${num(c.rq)} seguidores`:'Sem mínimo de seguidores'}`,c.v?rs(c.v):'Causa','camp:'+c.id)).join('')||'<p class="m">Novas campanhas abrem amanhã.</p>'}`},
+convites(){return S.inbox.map(o=>lin('',`<b>${esc(o.t)}</b>`,`${esc(o.de)}. Responder até ${dt(o.ate)}`,o.v?rs(o.v):'Abrir','msg:'+o.id)).join('')||'<p class="m">Nenhum convite agora. Eles aparecem conforme seu nome circula: rádio, podcast, revista, TV, eventos.</p>'},
+noticias(){return S.news.map((n,i)=>i<1?`<article class="man"><h2>${esc(n.t)}</h2><p>${esc(n.x)}</p><small>${dt(n.d)}</small></article>`:lin('',esc(n.t),esc(n.x),dt(n.d))).join('')}
+};
 /* ---------- imagem ---------- */
 const cache={};
 function foto(seed,w=240,h=240){
@@ -205,13 +324,14 @@ const capaM=m=>{const r=S.rel.find(r=>r.id===m.rid);return r?capaR(r):foto(m.see
 const img=s=>`<img src="${esc(s)}" alt="">`;
 function lerFoto(f,mx){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};i.onerror=no;i.src=u})}
 /* ---------- telas ---------- */
+const naoLidas=()=>Object.values(S.dm).filter(c=>c.novo).length;
 const EST={escrita:'Composição',gravada:'Gravada, falta mixar',mixagem:'Na mixagem',pronta:'Master pronta',agendada:'Agendada',lancada:'Lançada'};
 const lin=(e,t,x,f,a)=>a?`<button class="r" data-a="${a}">${e}<div>${t}<small>${x}</small></div><span>${f}</span></button>`:`<div class="r">${e}<div>${t}<small>${x}</small></div><span>${f}</span></div>`;
 const barra=(n,p,v)=>`<div class="b">${n}<i><u style="width:${lim(p)}%"></u></i><span>${v}</span></div>`;
 const T={
 hoje(){
   const ag=[...S.rel.filter(r=>!r.out).map(r=>({d:r.d,t:`Lançamento: ${r.t}`,x:r.type})),...S.shows.filter(s=>!s.fim).map(s=>({d:s.d,t:CASAS[s.i][0],x:`${num(s.v)} de ${num(CASAS[s.i][2])} ingressos vendidos`})),...S.songs.filter(m=>m.st==='mixagem').map(m=>({d:m.pr,t:`Entrega da mix: ${m.t}`,x:'Mixagem e master'}))].sort((a,b)=>a.d-b.d);
-  const ac=[['escrever','Escrever uma música','4 h',4],['treinar','Estudar e ensaiar','3 h',3],['postar','Postar nas redes','1 h',1],['abre','Palco aberto','4 h',4],['show','Marcar um show','Agenda',0],['descansar','Descansar','Resto do dia',1]];
+  const ac=[['escrever','Escrever uma música','4 h',4],['treinar','Estudar e ensaiar','3 h',3],['postar','Postar no Instagram','1 h',1],['abre','Palco aberto','4 h',4],['show','Marcar um show','Agenda',0],['descansar','Descansar','Resto do dia',1]];
   return`<div class="kp"><div><b>${num(mensais())}</b><small>ouvintes mensais</small></div><div><b>${num(S.fans)}</b><small>fãs</small></div><div><b class="${S.cash<0?'ruim':''}">${rs(S.cash)}</b><small>na conta</small></div></div>
   <div class="cal">${[0,1,2,3,4,5,6].map(i=>`<div class="${i?'':'h'}">${dt(S.d+i,{weekday:'short'}).replace('.','')}<b>${data(S.d+i).getDate()}</b>${ag.some(a=>a.d===S.d+i)?'<i></i>':''}</div>`).join('')}</div>
   <div class="go"><button class="p" data-a="dia">Próximo dia</button><button data-a="pular">Até algo acontecer</button></div>
@@ -229,9 +349,10 @@ musica(){
 numeros(){
   const t=sum(S.hist.slice(-28)),a=sum(S.hist.slice(-56,-28)),v=a>50?Math.round((t/a-1)*100):null;
   return`<h2>Streams por dia</h2><div class="kp"><div><b>${num(t)}</b><small>em 28 dias${v!==null?` <span class="${v<0?'ruim':'bom'}">${v>0?'+':''}${v}%</span>`:''}</small></div><div><b>${num(S.total)}</b><small>na carreira</small></div><div><b>${num(S.seg)}</b><small>seguidores</small></div></div><svg id="gr" role="img" aria-label="Gráfico de streams diários"></svg>
+  <h2>Seu perfil no Spotify</h2><p>${num(mensais())} ouvintes mensais</p>${S.songs.filter(m=>m.st==='lancada').sort((a,b)=>b.n-a.n).slice(0,5).map((m,i)=>`<div class="r"><span class="pos">${i+1}</span>${img(capaM(m))}<div>${esc(m.t)}<small>${m.feat?'com '+esc(m.feat)+'. ':''}${m.pl>20?'Em playlist editorial':'Faixa popular'}</small></div><span>${num(m.n*.48)}</span></div>`).join('')||'<p class="m">Suas faixas populares aparecem aqui.</p>'}
   <h2>Plataformas</h2>${PLAT.map(p=>barra(p[0],p[1]*100,num(t*p[1]))).join('')}
   <h2>Fãs por cidade</h2>${Object.keys(CID).sort((a,b)=>fatia(b)-fatia(a)).map(c=>barra(c,fatia(c)*200,num(S.fans*fatia(c)))).join('')}
-  <h2>Top 50 Brasil</h2>${S.chart.map((c,i)=>`<div class="r ${c.id?'eu':''}"><span class="pos">${i+1}</span>${img(c.id?capaM(S.songs.find(m=>m.id===c.id)):foto(c.seed,96,96))}<div>${esc(c.t)}<small>${esc(c.a)}</small></div><span>${num(c.n)}</span></div>`).join('')||'<p class="m">A parada sai toda segunda-feira.</p>'}`},
+  <h2>Top 50 Brasil</h2><p class="m">${FIC}</p>${S.chart.map((c,i)=>`<div class="r ${c.id?'eu':''}"><span class="pos">${i+1}</span>${img(c.id?capaM(S.songs.find(m=>m.id===c.id)):foto(c.seed,96,96))}<div>${esc(c.t)}<small>${esc(c.a)}</small></div><span>${num(c.n)}</span></div>`).join('')||'<p class="m">A parada sai toda segunda-feira.</p>'}`},
 negocios(){return`<div class="kp"><div><b class="${S.cash<0?'ruim':''}">${rs(S.cash)}</b><small>na conta</small></div><div><b>${rs(S.pend[0]+S.pend[1])}</b><small>royalties a receber (brutos)</small></div></div>
   <p class="m">Royalties caem no dia 20 do mês seguinte. Contas vencem no dia 5.</p>
   <h2>Emprego</h2><p>${S.job?'Atendente em loja, R$ 1.980 por mês.':'Você vive de música.'}</p><button data-a="emprego">${S.job?'Pedir demissão':'Voltar ao emprego'}</button>
@@ -239,7 +360,7 @@ negocios(){return`<div class="kp"><div><b class="${S.cash<0?'ruim':''}">${rs(S.c
   <h2>Shows</h2><button data-a="show">Marcar um show</button>${S.shows.slice().reverse().slice(0,12).map(s=>lin('',CASAS[s.i][0],`${CASAS[s.i][1]}, ${num(s.v)} de ${num(CASAS[s.i][2])}`,s.fim?`${s.n}/100`:dt(s.d))).join('')}
   <h2>Extrato</h2>${S.led.slice(0,25).map(l=>`<div class="r"><div>${esc(l.t)}<small>${dt(l.d)}</small></div><span class="${l.v<0?'':'bom'}">${l.v>0?'+':''}${rs(l.v)}</span></div>`).join('')||'<p class="m">Sem movimentações.</p>'}
   <h2>Marcos da carreira</h2>${MARCO.map(m=>lin('',m[1],'',S.mar.includes(m[0])?'Feito':'Pendente')).join('')}`},
-mensagens(){return`<h2>Mensagens</h2>${S.inbox.map(o=>lin('',`<b>${esc(o.t)}</b>`,`${esc(o.de)}. Responder até ${dt(o.ate)}`,o.v?rs(o.v):'Abrir','msg:'+o.id)).join('')||'<p class="m">Caixa vazia. As propostas aparecem conforme seu nome circula.</p>'}<h2>Notícias</h2>${S.news.map(n=>lin('',esc(n.t),esc(n.x),dt(n.d))).join('')}`}
+social(){return`<div class="seg">${[['insta','Instagram'],['twitter','Twitter'],['dms','DMs'],['convites','Convites'],['campanhas','Campanhas'],['noticias','Notícias']].map(a=>`<button data-a="soc:${a[0]}" aria-pressed="${soc===a[0]}">${a[1]}${a[0]==='convites'&&S.inbox.length?' '+S.inbox.length:a[0]==='dms'&&naoLidas()?' '+naoLidas():''}</button>`).join('')}</div>${SOC[soc]()}`}
 };
 function hero(n,sub,f,b){$('hero').style.backgroundImage=`url("${f}")`;$('hero').innerHTML=`<div class="bar"><b>Refrão</b>${b}</div><div><h1>${esc(n)}</h1><p>${sub}</p></div>`}
 function render(){
@@ -247,7 +368,7 @@ function render(){
   $('hero').style.height=tab==='hoje'?'':'210px';
   hero(S.name,dt(S.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),S.photo&&S.ph[S.photo]||foto(S.seed,900,600),'<button data-a="menu">Menu</button>');
   $('app').innerHTML=T[tab]();
-  $('nav').innerHTML=[['hoje','Hoje'],['musica','Música'],['numeros','Números'],['negocios','Negócios'],['mensagens',S.inbox.length?`Inbox ${S.inbox.length}`:'Inbox']].map(t=>`<button data-t="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('');
+  $('nav').innerHTML=[['hoje','Hoje'],['musica','Música'],['numeros','Números'],['negocios','Negócios'],['social','Social'+(S.inbox.length+naoLidas()?' '+(S.inbox.length+naoLidas()):'')]].map(t=>`<button data-t="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('');
   if(tab==='numeros')grafico();
 }
 function grafico(){const s=$('gr');if(!s)return;const h=S.hist.slice(-60),w=s.clientWidth,H=190;s.setAttribute('viewBox',`0 0 ${w} ${H}`);
@@ -276,7 +397,19 @@ const A={
   dia:()=>avancar(1),pular:()=>avancar(10),
   escrever(){if(pode(4,14))jan(`<h2>Escrever</h2><label for="tt">Título provisório</label><input id="tt" maxlength="40" autocomplete="off">${sel('gg','Gênero',GEN.map(g=>[g,g,0,g===S.gen]))}<p class="m">4 horas. O resultado depende da sua composição; dá para revisar depois.</p>`,[VT,['Escrever',()=>{const t=$('tt').value.trim();if(!t)return aviso('Dê um título.');const m=escrever(t,$('gg').value);tab='musica';ok(`"${t}" está no papel. Composição ${Math.round(m.c)}/100.`)},'p']])},
   treinar(){if(pode(3,10))jan('<h2>Estudar e ensaiar</h2>'+sel('tr','Foco',[['comp','Composição'],['vocal','Aula de canto (R$ 80)',S.cash<80],['palco','Ensaio de palco']]),[VT,['Começar',()=>{const k=$('tr').value;usa(3,10);if(k==='vocal'){lanc(-80,'Aula de canto');S.voz=lim(S.voz+4)}const g=2.4*(1-S[k]/110);S[k]=lim(S[k]+g);ok(`+${g.toLocaleString('pt-BR',{maximumFractionDigits:1})} de evolução.`)},'p']])},
-  postar(){if(pode(1))jan('<h2>Novo post</h2>'+sel('pt','Conteúdo',['Trecho de música','Bastidor de estúdio','Conversa com a câmera'].map(x=>[x,x]))+'<label for="lg">Legenda (opcional)</label><textarea id="lg" rows="3" maxlength="220"></textarea><p class="m">Mais de 3 posts por semana cansam o público.</p>',[VT,['Publicar',()=>{const l=$('lg').value.trim(),r=postar($('pt').value);if(l||r.vir)noticia(r.vir?'Seu post viralizou':'Post publicado',(l?`"${l}" `:'')+`Alcance de ${num(r.al)} pessoas.`);ok(`${r.vir?'Viralizou! ':''}Alcance: ${num(r.al)} pessoas.`)},'p']])},
+  soc(k){soc=k;render()},
+  postar(){if(!pode(1))return;jan('<h2>Publicar no Instagram</h2><label for="fp">Foto (opcional)</label><input type="file" id="fp" accept="image/*">'+sel('pt','Conteúdo',['Trecho de música','Bastidor de estúdio','Foto do dia','Conversa com a câmera'].map(x=>[x,x]))+(S.pub.length?sel('pb','Campanha',[['','Nenhuma'],...S.pub.map(p=>[p.id,p.m])]):'')+'<label for="lg">Legenda (opcional)</label><textarea id="lg" rows="3" maxlength="300"></textarea><p class="m">Mais de 3 posts por semana cansam o público.</p>',[VT,['Publicar',async()=>{
+    const l=$('lg').value.trim(),tp=$('pt').value,pb=$('pb')?.value,f=$('fp').files[0];let k=null;if(f)try{k='i'+S.id++;S.ph[k]=await lerFoto(f,420)}catch(e){return aviso('Não consegui abrir essa foto.')}
+    const r=noInsta(tp,l,k),p=pb&&S.pub.find(p=>p.id==pb);let x='';if(p){p.f++;S.ig[0].tipo='Parceria paga: '+p.m;if(p.f>=p.n){if(p.v)lanc(p.v,'Campanha: '+p.m);else S.fans*=1.02;S.pub=S.pub.filter(q=>q!==p);x=p.v?` Campanha concluída: ${rs(p.v)}.`:' Campanha concluída. +2% de fãs pelo apoio.'}}
+    if(r.vir)noticia('Seu post viralizou',`Alcance de ${num(r.al)} pessoas.`);tab='social';soc='insta';ok(`${r.vir?'Viralizou! ':''}Alcance: ${num(r.al)} pessoas.${x}`)},'p']])},
+  tuitar(){const t=$('tw').value.trim();if(!t)return aviso('Escreva alguma coisa.');const r=noTwitter(t);ok(`${r.vir?'Viralizou! ':''}${num(r.al)} visualizações.`)},
+  dm(n){
+    const f=fam(n),c=dmDe(n);c.novo=0;salvar();render();const ks=Object.keys(FALA).filter(k=>c.af>=FALA[k][3]&&(k!=='som'||ultima())&&(k!=='show'||S.shows.some(s=>!s.fim))&&(k!=='feat'||S.songs.some(m=>m.st!=='lancada'&&!m.feat)));
+    const esp=c.pend?'Mensagem enviada. A resposta leva um ou dois dias.':c.ult===S.d&&c.ms.some(m=>m.eu&&m.d===S.d)?'Vocês já conversaram hoje.':'';
+    jan(`<h2>${esc(n)}</h2><p class="m">${esc(f[3])}. ${NIV(c.af)}${f[2]?'. Mensagens traduzidas':''}</p>${barra('Amizade',c.af,Math.round(c.af))}<div class="chat">${c.ms.map(m=>`<p class="${m.eu?'eu':''}">${esc(m.t)}</p>`).join('')||'<small>Nenhuma mensagem ainda.</small>'}</div>${esp?`<p class="m">${c.vac&&!c.pend?'Sem resposta por enquanto. ':''}${esp}</p>`:`${c.vac?'<p class="m">Ela não respondeu a última. Cresça mais ou tente outro dia.</p>':''}${sel('ik','Mensagem',ks.map(k=>[k,BOT[k]]))}<div id="sg" hidden>${sel('is','Música da parceria',S.songs.filter(m=>m.st!=='lancada'&&!m.feat).map(m=>[m.id,m.t]))}</div><label for="it">Do seu jeito</label><textarea id="it" rows="2" maxlength="240"></textarea><p class="m">${FIC}</p>`}`,esp?[['Fechar']]:[VT,['Enviar',()=>{mandar(n,$('ik').value,$('it').value.trim(),$('is').value);ok('Mensagem enviada.')},'p']]);
+    if(!esp){$('ik').onchange=()=>{$('it').value=FALA[$('ik').value][0];$('sg').hidden=$('ik').value!=='feat'};$('ik').onchange()}
+  },
+  camp(id){const c=S.camp.find(c=>c.id==id);jan(`<h2>${esc(c.m)}</h2><p>${c.soc?'Campanha voluntária':'Campanha paga'} de ${esc(c.a)}.</p><p>${c.n} ${c.n>1?'posts':'post'} no Instagram em ${c.dias} dias. ${c.v?`Cachê de ${rs(c.v)}, pago na última entrega.`:'Sem cachê, mas o público reconhece.'}</p><p class="m">Se perder o prazo, a marca não paga e parte dos seguidores vai embora.</p>`,[VT,['Participar',()=>{if(S.seg<c.rq)return aviso(`Eles pedem ${num(c.rq)} seguidores. Você tem ${num(S.seg)}.`);if(S.pub.length>1)return aviso('Você já tem duas campanhas em andamento.');S.camp=S.camp.filter(x=>x!==c);S.pub.push({id:c.id,m:c.m,n:c.n,v:c.v,f:0,d:S.d+c.dias});ok(`Você entrou na campanha. Entregue até ${dt(S.d+c.dias)}.`)},'p']])},
   abre(){if(pode(4,18)){const g=abre();ok(`Três músicas para um bar distraído. ${num(g)} pessoas viraram fãs.`)}},
   descansar(){S.en=lim(S.en+S.h*4);S.voz=lim(S.voz+S.h*1.5);S.h=0;ok('Celular desligado. Energia recuperada.')},
   show(){jan('<h2>Marcar um show</h2>'+sel('ca','Casa',CASAS.map((c,i)=>[i,`${c[0]}, ${c[1]} (${num(c[2])} lugares, ${rs(c[3])})`,c[3]>S.cash]))+sel('bd','Formação',BANDA.map((b,i)=>[i,`${b[0]}: ${b[1]?rs(b[1]):'sem custo'}`,b[1]>S.cash]))+'<label for="pc">Preço do ingresso (R$)</label><input id="pc" type="number" inputmode="numeric" min="5" max="1000" value="20">'+sel('qd','Data',[12,19,26,40].map(n=>{let d=S.d+n;while(data(d).getDay()!==6)d++;return[d,dt(d,{weekday:'long',day:'numeric',month:'long'})]}))+'<p id="pv" class="m"></p><p class="m">Repetir a mesma cidade em menos de 75 dias corta o público pela metade.</p>',[VT,['Fechar data',()=>{const v=conta();if(v.c>S.cash)return aviso('Os custos passam do seu saldo.');if(S.shows.some(s=>s.d===v.s.d&&!s.fim))return aviso('Você já tem show nesse dia.');marcar(v.s.i,v.s.preco,v.s.d,v.s.b);ok('Data confirmada. Ingressos à venda.')},'p']]);
@@ -287,7 +420,7 @@ const A={
     if(m.st==='escrita'){b.push([`Revisar (3 h)`,()=>{if(!pode(3,9))return false;const g=revisar(m);ok(`Revisão feita: +${g.toFixed(1).replace('.',',')} na composição.`)}],['Gravar',()=>A.gravar(m),'p'])}
     if(m.st==='gravada')b.push(['Mixar',()=>A.mixar(m),'p']);if(m.st==='pronta')b.push(['Agendar',()=>A.agendar(),'p']);
     if(m.st==='lancada')x=`<p>${num(m.n)} streams no total, ${num(m.dia)} ontem.${m.pl>20?' Está em playlist editorial.':''}</p>`;
-    jan(`<h2>${esc(m.t)}</h2><p class="m">${esc(m.gen)}. ${EST[m.st]}${m.pd?`. Produção: ${m.pd}`:''}</p>${x}${barra('Composição',m.c,Math.round(m.c))}${m.p?barra('Gravação',m.p,Math.round(m.p)):''}${m.x&&m.st!=='mixagem'?barra('Mix e master',m.x,Math.round(m.x)):''}<label for="le">Sua letra (opcional)</label><textarea id="le" rows="6" maxlength="4000">${esc(m.letra)}</textarea>`,b);$('le').oninput=e=>{m.letra=e.target.value;salvar()}},
+    jan(`<h2>${esc(m.t)}</h2><p class="m">${esc(m.gen)}${m.feat?', com '+esc(m.feat):''}. ${EST[m.st]}${m.pd?`. Produção: ${m.pd}`:''}</p>${x}${barra('Composição',m.c,Math.round(m.c))}${m.p?barra('Gravação',m.p,Math.round(m.p)):''}${m.x&&m.st!=='mixagem'?barra('Mix e master',m.x,Math.round(m.x)):''}<label for="le">Sua letra (opcional)</label><textarea id="le" rows="6" maxlength="4000">${esc(m.letra)}</textarea>`,b);$('le').oninput=e=>{m.letra=e.target.value;salvar()}},
   gravar(m){return jan(`<h2>Gravar "${esc(m.t)}"</h2>${sel('pr','Produção',PROD.map((p,i)=>[i,`${p[0]}: ${p[1]?rs(p[1]):'grátis'}${p[2]?` + ${p[2]*100}% dos royalties`:''}`,p[1]>S.cash]))}<p id="px" class="m"></p><p class="m">5 horas. Saúde vocal em ${Math.round(S.voz)}: quanto melhor, melhor o take.</p>`,[VT,['Gravar',()=>{if(!pode(5,20))return false;gravar(m,+$('pr').value);ok(`Gravação concluída: ${Math.round(m.p)}/100.`)},'p']]),$('pr').onchange=()=>$('px').textContent=PROD[$('pr').value][4],$('pr').onchange(),false},
   mixar(m){return jan(`<h2>Mixar "${esc(m.t)}"</h2>${sel('mx','Quem mixa e masteriza',MIX.map((p,i)=>[i,`${p[0]}: ${p[1]?rs(p[1]):'grátis'}, ${p[2]} ${p[2]>1?'dias':'dia'}`,p[1]>S.cash]))}`,[VT,['Enviar',()=>{mixar(m,+$('mx').value);ok(`Entrega prevista para ${dt(m.pr)}.`)},'p']])},
   agendar(){const l=S.songs.filter(m=>m.st==='pronta');if(!l.length)return aviso('Nenhuma master pronta. Grave e mixe uma faixa antes.');
@@ -295,15 +428,15 @@ const A={
       const ms=l.filter(m=>$('k'+m.id).checked),t=$('tt').value.trim(),f=$('cp').files[0];if(!t||!ms.length)return aviso('Escolha o título e ao menos uma faixa.');const o={t,songs:ms.map(m=>m.id),d:+$('qd').value,v:+$('vb').value,type:ms.length<3?'Single':ms.length<7?'EP':'Álbum'};
       if(f)try{const k='c'+S.id++;S.ph[k]=await lerFoto(f,420);o.ph=k}catch(e){return aviso('Não consegui abrir essa imagem.')}agendar(o);tab='musica';ok(`${o.type} agendado para ${dt(o.d)}.`)},'p']])},
   capa(id){const r=S.rel.find(r=>r.id==id);jan(`<h2>${esc(r.t)}</h2><img class="cap" src="${capaR(r)}" alt="Capa"><p class="m">${r.type}. ${r.songs.map(i=>esc(S.songs.find(m=>m.id===i).t)).join(', ')}</p><label for="cp">Trocar capa</label><input type="file" id="cp" accept="image/*">`,[VT,['Salvar capa',async()=>{const f=$('cp').files[0];if(!f)return aviso('Escolha uma imagem.');try{const k=r.ph||'c'+S.id++;S.ph[k]=await lerFoto(f,420);r.ph=k;ok('Capa atualizada.')}catch(e){return aviso('Não consegui abrir essa imagem.')}},'p']])},
-  msg(id){const o=S.inbox.find(o=>o.id==id);jan(`<h2>${esc(o.t)}</h2><p class="m">${esc(o.de)}</p><p>${esc(o.x)}</p>${o.v?`<p><b>${rs(o.v)}</b></p>`:''}`,[['Recusar',()=>{S.inbox=S.inbox.filter(x=>x!==o);ok('Proposta recusada.')}],['Decidir depois'],['Aceitar',()=>{const t=aceitar(o);ok(t);return!S.inbox.includes(o)},'p']])},
+  msg(id){const o=S.inbox.find(o=>o.id==id);jan(`<h2>${esc(o.t)}</h2><p class="m">${esc(o.de)}</p><p>${esc(o.x)}</p>${o.v?`<p><b>${rs(o.v)}</b></p>`:''}`,[['Recusar',()=>{S.inbox=S.inbox.filter(x=>x!==o);ok('Proposta recusada.')}],['Decidir depois'],['Aceitar',()=>{if(o.k==='tv')return entrevista(o);const t=aceitar(o);ok(t);return!S.inbox.includes(o)},'p']])},
   emprego(){jan(S.job?'<h2>Pedir demissão?</h2><p>Você ganha 7 horas por dia útil e perde R$ 1.980 por mês.</p>':'<h2>Voltar ao emprego?</h2><p>R$ 1.980 por mês, com menos tempo para a música.</p>',[VT,['Confirmar',()=>{S.job=!S.job;S.h=S.job?Math.min(S.h,5):S.h;ok(S.job?'Você voltou à loja.':'Carta entregue. Agora é a música.')},'p']])},
   menu(){const c=btoa(unescape(encodeURIComponent(JSON.stringify({...S,ph:{},photo:null}))));jan(`<h2>Menu</h2><label for="ft">Trocar foto da artista</label><input type="file" id="ft" accept="image/*"><label for="co">Código da carreira</label><textarea id="co" rows="3" readonly>${c}</textarea><p class="m">O jogo salva sozinho neste aparelho. O código leva a carreira para outro, sem as fotos.</p>`,[['Fechar'],['Copiar código',()=>{$('co').select();navigator.clipboard?.writeText(c).then(()=>aviso('Código copiado.'),()=>aviso('Copie o texto selecionado.'));return false}],['Usar um código',()=>A.imp()],['Nova carreira',()=>jan('<h2>Apagar esta carreira?</h2><p>Sem o código, não dá para recuperar.</p>',[VT,['Apagar',()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}render()},'p']])]]);
     $('ft').onchange=async e=>{try{S.ph.eu=await lerFoto(e.target.files[0],900);S.photo='eu';$('dlg').close();ok('Foto atualizada.')}catch(e){aviso('Não consegui abrir essa foto.')}}},
-  imp(){return jan('<h2>Carregar carreira</h2><label for="cd">Cole o código</label><textarea id="cd" rows="5"></textarea>',[VT,['Carregar',()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($('cd').value.trim()))),(k,v)=>typeof v==='string'&&k!=='letra'&&k!=='gen'?v.replace(/[<>]/g,''):v);if(s.v!==2||!s.riv.length||!GEN.includes(s.gen))throw 0;S=s;tab='hoje';ok('Carreira carregada.')}catch(e){return aviso('Esse código não funcionou.')}},'p']])}
+  imp(){return jan('<h2>Carregar carreira</h2><label for="cd">Cole o código</label><textarea id="cd" rows="5"></textarea>',[VT,['Carregar',()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($('cd').value.trim()))),(k,v)=>typeof v==='string'&&k!=='letra'&&k!=='gen'?v.replace(/[<>]/g,''):v);if(s.v!==2||!s.riv.length||!GEN.includes(s.gen))throw 0;S=migra(s);tab='hoje';ok('Carreira carregada.')}catch(e){return aviso('Esse código não funcionou.')}},'p']])}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){tab=b.dataset.t;render();scrollTo(0,0)}else if(b.dataset.a){const[a,i]=b.dataset.a.split(':');A[a](i)}});
 window.claude?.hot?.snapshot(()=>({S,tab}));
-function inicio(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d?.S)S=d.S;if(d?.tab&&T[d.tab])tab=d.tab;render()}
+function inicio(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d?.S)S=d.S;if(S)migra(S);if(d?.tab&&T[d.tab])tab=d.tab;render()}
 window.claude?.hot?.ready?window.claude.hot.ready(inicio):inicio(window.claude?.hot?.data);
 </script>
 </body>
