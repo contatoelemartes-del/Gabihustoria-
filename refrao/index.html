@@ -14,13 +14,17 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color-scheme:dark;background:#24262b;color:#f5f4f1;font:16px/1.45 "Instrument Sans",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
-#fone{position:relative;width:412px;height:min(880px,calc(100dvh - 24px));background:#000 center/cover;border-radius:52px;border:11px solid #08090a;box-shadow:0 0 0 2px #55585f,0 30px 70px #000a;overflow:hidden;display:flex;flex-direction:column}
-#st{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 26px 6px;font-size:15px;font-weight:600;background:var(--bg);color:var(--ink);z-index:1}
+#corpo{position:relative;padding:12px;border-radius:58px;background:linear-gradient(115deg,#8b8f98,#3b3e45 22%,#565a63 55%,#25272c 80%,#7d818a);box-shadow:0 30px 70px #000a,inset 0 0 0 2px #0b0c0e}
+#corpo::before,#corpo::after{content:"";position:absolute;width:4px;border-radius:3px;background:#6c7079}#corpo::before{right:-4px;top:210px;height:96px}#corpo::after{left:-4px;top:170px;height:56px;box-shadow:0 72px #6c7079}
+#fone{position:relative;width:390px;height:min(844px,calc(100dvh - 48px));background:#000 center/cover;border-radius:46px;overflow:hidden;display:flex;flex-direction:column}
+#brilho{position:absolute!important;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9}
+#st{border:0;border-radius:0;min-height:44px;font-family:inherit;width:100%;flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 26px 6px;font-size:15px;font-weight:600;background:var(--bg);color:var(--ink);z-index:1}
 #st svg{height:13px;vertical-align:-1px;margin-left:6px}
 #app{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg);color:var(--ink);padding:0 18px 24px;overscroll-behavior:contain}
 #barra{flex:none;background:var(--bg);border:0;border-radius:0;min-height:30px;padding:0;display:grid;place-items:center}
 #barra::after{content:"";width:134px;height:5px;border-radius:3px;background:var(--ink)}
 .a-home #st,.a-home #app,.a-home #barra{background:none;color:#fff}
+.a-home #app{touch-action:pan-y}#st,#barra{touch-action:none}
 .a-home::before{content:"";position:absolute;inset:0;background:linear-gradient(#0007,#0003 30%,#0009)}
 .a-home>*{position:relative}.a-home #barra::after{background:#fff}
 h1,h2,h3{margin:0;line-height:1.15;font-weight:600;letter-spacing:-.015em}
@@ -81,6 +85,14 @@ dialog h2{margin-top:0;font-size:23px}
 .ck{display:flex;gap:12px;align-items:center;min-height:44px;margin:0}.ck input{width:20px;height:20px}
 .cap{width:100%;max-width:260px;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;margin:10px auto}
 #av{position:fixed;z-index:4;left:16px;right:16px;top:52px;max-width:360px;margin:auto;background:#f5f4f1;color:#111;border-radius:18px;padding:12px 16px;box-shadow:0 6px 24px #0008;visibility:hidden;pointer-events:none}
+/* sistema */
+#fone.escuro,dialog.escuro{--bg:#121316;--sup:#1e2024;--lin:#363940;--ink:#f5f4f1;--mut:#a9acb1;--az:#9dbdff;--bom:#8fd3a5;--ruim:#ff9c8c}.escuro .chat p{background:var(--sup)!important}.escuro .chat .eu{background:#5b3fa0!important}
+.ic{background-image:linear-gradient(160deg,#ffffff3d,#fff0 55%,#0000002e)!important;box-shadow:0 2px 6px #0005}.apps button:active .ic,.dock button:active .ic{filter:brightness(.75)}
+.lock{min-height:100%;display:flex;flex-direction:column}.lock .rel{padding:34px 0 26px}.lock .rel b{font-size:92px;font-weight:600}.lock .abre{margin:auto auto 6px;background:none;border:0;color:#fff;font-weight:500;padding-top:30px}
+.wgs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.wgs>button{background:#15161acc;border:0;color:#fff;border-radius:22px;text-align:left;padding:13px 15px;min-height:108px;display:flex;flex-direction:column;font-weight:500;line-height:1.3}.wgs small{color:#d3d5d9}.wgs b{font-size:24px;margin-top:auto}.wgs b.pq{font-size:16px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pn button{min-height:68px;border-radius:20px;text-align:left}.pn [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{padding:0!important;border:0!important;background:none!important;accent-color:var(--az)}
+@media(prefers-reduced-motion:no-preference){.abrindo #app,.abrindo #dock{animation:ab .26s cubic-bezier(.2,.8,.2,1)}@keyframes ab{from{transform:scale(.55);opacity:0;border-radius:40px}}.subindo #app{animation:sb .24s ease-out}@keyframes sb{from{transform:translateY(26px);opacity:0}}}
 /* apps por dentro */
 .pgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -18px 0;scrollbar-width:none}.pgs .apps{flex:0 0 100%;scroll-snap-align:start;padding:8px 18px;margin:0;align-content:start}
 .pts{display:flex;justify-content:center;gap:8px;margin-top:8px}.pts button{background:#15161acc;border:0;color:#fff;font-size:14px;padding:6px 16px;border-radius:22px}
@@ -101,12 +113,12 @@ dialog h2{margin-top:0;font-size:23px}
 .a-chat .chat{max-height:none;min-height:60%;justify-content:flex-end}.chat small{display:block;font-size:13px;opacity:.8;color:inherit}.a-chat .chat .eu{background:#5b3fa0}.a-chat .chat p{background:#fff;border:1px solid var(--lin);border-radius:6px 16px 16px}.a-chat .chat .eu{border:0;border-radius:16px 6px 16px 16px}
 .capa{height:290px;margin:0 -18px;background:center 25%/cover;display:flex;align-items:flex-end;padding:18px;box-shadow:inset 0 -140px 90px -40px var(--bg)}.capa h2{font-size:42px;margin:0;overflow-wrap:anywhere}
 .pl{text-align:center}.pl .cap{max-width:300px;margin-top:22px}.pl h2{font-size:28px;margin:8px 0 2px}.pgb{height:6px;border-radius:3px;background:var(--lin);margin:20px 0}.pgb u{display:block;height:100%;width:0;border-radius:3px;background:var(--az)}.letra{white-space:pre-wrap;text-align:left;font-size:20px;line-height:1.5;font-weight:500}
-@media(max-width:560px){body{display:block}#fone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}dialog{margin:auto 0 0;border-radius:22px 22px 0 0;width:100vw}}
+@media(max-width:560px){body{display:block}body{display:block}#corpo{width:100%;padding:0;border-radius:0}#corpo::before,#corpo::after{display:none}#fone{width:100%;height:100dvh;border-radius:0}dialog{margin:auto 0 0;border-radius:22px 22px 0 0;width:100vw}}
 @media(max-height:720px){.rel b{font-size:54px}}
 </style>
 </head>
 <body>
-<div id="fone" class="a-home"><div id="st"></div><main id="app"></main><div id="dock" class="dock"></div><button id="barra" data-a="ir:home" aria-label="Tela inicial"></button></div>
+<div id="corpo"><div id="fone" class="a-home"><button id="st" data-a="painel" aria-label="Abrir painel rápido"></button><main id="app"></main><div id="dock" class="dock"></div><button id="barra" data-a="ir:home" aria-label="Tela inicial"></button><div id="brilho"></div></div></div>
 <dialog id="dlg"></dialog>
 <div id="av" role="status"></div>
 <script>
@@ -255,7 +267,7 @@ const PERG=[
  ['O dinheiro mudou você?',[['Que dinheiro?',3,'brinca sobre dinheiro na música'],['Mudou os problemas',3,'faz desabafo sincero sobre fama'],['Não falo disso',0,'evita falar de dinheiro']]],
  ['Qual é o maior sonho agora?',[['Lotar um estádio',2,'mira os estádios'],['Viver disso com paz',3,'emociona ao falar de saúde mental'],['Uma carreira fora do país',2,'planeja carreira internacional']]]];
 function migra(s){
-  const p={ig:[],tl:[],dm:{},camp:[],pub:[],not:[],cofre:0,wall:null,st:[],cur:{},bio:'',ct:{},pro:[],lj:0,ins:{},tro:[],lar:0,eq:{},ator:12,tes:null,papel:null,tseg:Math.round(s.seg*.4),tw:0};for(const k in p)if(!(k in s))s[k]=p[k];
+  const p={ig:[],tl:[],dm:{},camp:[],pub:[],not:[],cofre:0,wall:null,st:[],cur:{},bio:'',ct:{},pro:[],lj:0,ins:{},tro:[],lar:0,eq:{},ator:12,tes:null,papel:null,esc:0,bri:100,vol:70,tseg:Math.round(s.seg*.4),tw:0};for(const k in p)if(!(k in s))s[k]=p[k];
   if(!s.ct['Mãe']){s.ct={'Mãe':{ms:[{t:'Filha, já comeu? Me conta como foi o dia.',h:'08:12'}],novo:1,ult:-9},'Bia Kessler, produtora':{ms:[{t:'Oi! Sou a Bia, produzo aqui do meu quarto. Quando quiser saber o próximo passo, me pergunta.',h:'08:40'}],novo:1,ult:-9},'Grupo: Amigos da rua':{ms:[{t:'Pri: sexta tem bar, hein',h:'09:03'}],novo:0,ult:-9}}}
   if(!s.fv){s.fv=1;s.riv=s.riv.map(r=>({...rival(r.b),k:r.k}));s.chart=[]}
   return s;
@@ -427,14 +439,14 @@ function recado(n,t){const c=ctDe(n);c.ms.push({t,h:'08:12'});c.novo=1}
 /* música gerada na hora, a partir da faixa */
 function toca(m){
   para();const C=window.AudioContext||window.webkitAudioContext;if(!C)return aviso('Este aparelho não toca áudio aqui.');
-  const x=new C(),g=x.createGain();g.gain.value=.28;g.connect(x.destination);x.resume();
+  const x=new C(),g=x.createGain();g.gain.value=S.vol/250;g.connect(x.destination);x.resume();
   let s=m.seed*7+1;const r=()=>(s=s*48271%2147483647)/2147483647;
   const bpm={Funk:130,Piseiro:150,Rap:88,'R&B':74,MPB:92,Sertanejo:84,Rock:128,'Eletrônica':124,Indie:108}[m.gen]||104,base=50+Math.floor(r()*10),ac=[[0,7,9,5],[9,5,0,7],[0,5,9,7],[9,7,5,7]][Math.floor(r()*4)],esc5=[0,2,4,7,9,12],mel=Array.from({length:32},()=>r()<.55?esc5[Math.floor(r()*6)]:null);
   const no=(f,t,d,v,ty,to=g)=>{const o=x.createOscillator(),a=x.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(v,t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(to);o.start(t);o.stop(t+d+.02);return o};
   const hz=n=>440*Math.pow(2,(n-69)/12),bf=x.createBuffer(1,2205,x.sampleRate),bd=bf.getChannelData(0);for(let i=0;i<2205;i++)bd[i]=(Math.random()*2-1)*(1-i/2205);
   const ch=(t,v)=>{const b=x.createBufferSource(),a=x.createGain();b.buffer=bf;a.gain.value=v;b.connect(a);a.connect(g);b.start(t)};
   const p=60/bpm/2;let i=0,t=x.currentTime+.08;
-  som={id:m.id,x,t0:x.currentTime,dur:96*p,on:1};
+  som={id:m.id,x,g,t0:x.currentTime,dur:96*p,on:1};
   som.iv=setInterval(()=>{if(!som||x.state!=='running')return;while(t<x.currentTime+.4&&i<96){const c=ac[(i>>3)%4],min=c===9;
     if(i%8===0)[0,min?3:4,7].forEach(n=>no(hz(base+c%12+n),t,p*7.5,.1,'triangle'));
     if(i%4===0||i%8===3)no(hz(base+c%12-12),t,p*1.8,.32,'sine');
@@ -445,7 +457,7 @@ function toca(m){
 function para(){if(som){clearInterval(som.iv);som.x.close();som=null}}
 function pausa(){if(!som)return;som.on=!som.on;som.on?som.x.resume():som.x.suspend();render()}
 function rodape(ras){
-  const d=$('dock');d.className=tab==='home'?'dock':'sub';
+  const d=$('dock');d.className=tab==='home'||tab==='lock'?'dock':'sub';
   if(tab==='insta')d.innerHTML=[['feed','Início'],['post','Publicar'],['ativ','Atividade'],['perfil','Perfil']].map(a=>`<button data-a="${a[0]==='post'?'postar':'vis:'+a[0]}" aria-current="${vis===a[0]}">${a[1]}</button>`).join('');
   else if(tab==='chat'){const[v,fo]=ras;d.innerHTML='<form id="cf"><input id="cx" maxlength="240" autocomplete="off" placeholder="Escreva aqui" aria-label="Mensagem"><button class="p">Enviar</button></form>';$('cx').value=v;if(fo)$('cx').focus();$('cf').onsubmit=e=>{e.preventDefault();const t=$('cx').value.trim();if(!t)return;$('cx').value='';diz(t);$('app').scrollTop=1e6}}
   else if(tab==='spotify'&&som){const m=S.songs.find(m=>m.id===som.id);d.innerHTML=m?`<button class="mp" data-a="player:${m.id}">${img(capaM(m))}<span>${esc(m.t)}</span></button><button data-a="pausa">${som.on?'Pausar':'Tocar'}</button>`:''}
@@ -485,11 +497,12 @@ const fazer=l=>l.map(a=>`<button class="r" data-a="${a[0]}" ${S.h<a[3]?'disabled
 const agenda=()=>[...S.rel.filter(r=>!r.out).map(r=>({d:r.d,t:`Lançamento: ${r.t}`,x:r.type})),...S.shows.filter(s=>!s.fim).map(s=>({d:s.d,t:`Show: ${CASAS[s.i][0]}`,x:`${num(s.v)} de ${num(CASAS[s.i][2])} ingressos vendidos`})),...S.songs.filter(m=>m.st==='mixagem').map(m=>({d:m.pr,t:`Entrega da mix: ${m.t}`,x:'Mixagem e master'})),...S.pub.map(p=>({d:p.d,t:`Prazo: ${p.m}`,x:`${p.f} de ${p.n} posts entregues`}))].sort((a,b)=>a.d-b.d);
 const donde=t=>/^Loja/.test(t)?'loja':/^Inscrições|(venceu|foi indicado): /.test(t)?'premios':/^Certificado/.test(t)?'selos':/^Teste/.test(t)?'elenco':/DM$/.test(t)?'dms':/^Nova mensagem/.test(t)?'email':/^(Royalties|Fechamento)/.test(t)?'banco':/mixagem$/.test(t)?'estudio':/^(Show|Hoje tem)/.test(t)?'agenda':/foi lançado$/.test(t)?'spotify':/^Nova melhor/.test(t)?'paradas':/^Marco/.test(t)?'carreira':/^Campanha/.test(t)?'campanhas':/limite$/.test(t)?'saude':'news';
 const T={
+lock(){return`<div class="lock"><div class="rel">${dt(S.d,{weekday:'long',day:'numeric',month:'long'})}<b>${relogio()}</b></div>${S.not.slice(0,5).map(n=>`<button class="not" data-a="ir:${donde(n.t)}">${icone(donde(n.t))}<div><b>${esc(n.t)}</b><small>${esc(n.x)}</small></div></button>`).join('')}${S.not.length?'<button class="limpa" data-a="limpar">Limpar notificações</button>':''}<button class="abre" data-a="ir:home">Deslize para cima ou toque para abrir</button></div>`},
 home(){
   const bd={dms:naoLidas(),email:S.inbox.length,campanhas:S.pub.length};
-  return`<div class="rel">${dt(S.d,{weekday:'long',day:'numeric',month:'long'})}<b>${relogio()}</b></div>
-  ${S.not.slice(0,4).map(n=>`<button class="not" data-a="ir:${donde(n.t)}">${icone(donde(n.t))}<div><b>${esc(n.t)}</b><small>${esc(n.x)}</small></div></button>`).join('')}${S.not.length?`<button class="limpa" data-a="limpar">Limpar ${S.not.length>4?S.not.length+' ':''}notificações</button>`:''}
-  <div class="wid"><b>${S.h} ${S.h===1?'hora livre':'horas livres'} hoje</b><br><span style="font-size:14px">${S.job?'O emprego toma parte dos dias úteis':'Dia inteiro para a música'}</span><div class="go"><button class="p" data-a="dia">Dormir</button><button data-a="pular">Até algo acontecer</button></div></div>
+  const ag=agenda()[0],u=S.hist[S.hist.length-1]||0;
+  return`<div class="wid"><b>${S.h} ${S.h===1?'hora livre':'horas livres'} hoje</b><br><span style="font-size:14px">${S.job?'O emprego toma parte dos dias úteis':'Dia inteiro para a música'}</span><div class="go"><button class="p" data-a="dia">Dormir</button><button data-a="pular">Até algo acontecer</button></div></div>
+  <div class="wgs"><button data-a="ir:agenda"><small>${dt(S.d,{weekday:'long',day:'numeric'})}</small>${ag?`<b class="pq">${esc(ag.t)}</b><small>${ag.d===S.d?'Hoje':dt(ag.d)}</small>`:'<b class="pq">Agenda livre</b><small>Nada marcado</small>'}</button><button data-a="ir:spotify"><small>Streams ontem</small><b>${num(u)}</b><small>${num(mensais())} ouvintes mensais</small></button></div>
   <div class="pgs" tabindex="0" aria-label="Aplicativos">${[0,1].map(g=>`<div class="apps">${Object.keys(APP).filter(k=>PG2.includes(k)==g).map(k=>`<button data-a="${k==='menu'?'menu':'ir:'+k}">${icone(k)}${bd[k]?`<span class="bd">${bd[k]}</span>`:''}${APP[k][0]}</button>`).join('')}</div>`).join('')}</div><div class="pts"><button data-a="pag:0">Dia a dia</button><button data-a="pag:1">Negócios</button></div>`},
 loja(){return`<div class="kp"><div><b>${rs(S.lj)}</b><small>cai na segunda-feira</small></div><div><b>${num(sum(S.pro.map(p=>p.vd)))}</b><small>itens vendidos</small></div></div><button class="p" data-a="produzir">Produzir item</button><h2>Vitrine</h2>${S.pro.map(p=>lin('',PROD2[p.k][0],`${rs(p.pr)} cada. ${num(p.vd)} vendidos`,p.est?`${num(p.est)} em estoque`:'Esgotado','item:'+p.id)).join('')||'<p class="m">Você paga a produção antes e vende aos fãs dia após dia.</p>'}`},
 premios(){return`<h2>Calendário</h2>${PREM.map((p,i)=>{const d=prox(p),ab=d-S.d<=40;return lin('',p[0],`${p[4]}, ${dt(d,{day:'numeric',month:'long'})}. Pede ${num(p[3])} fãs`,S.ins[i]?'<b class="bom">Inscrita</b>':ab?'Inscrever':`Abre ${dt(d-40)}`,ab&&!S.ins[i]?'inscr:'+i:'')}).join('')}<h2>Sua estante</h2>${S.tro.slice().reverse().map(t=>lin('',esc(t.n),`${esc(t.r)}, ${data(t.d).getFullYear()}`,t.g?'<b class="bom">Venceu</b>':'Indicada')).join('')||'<p class="m">Vazia por enquanto.</p>'}`},
@@ -534,15 +547,16 @@ fotos(){const k=Object.keys(S.ph).filter(k=>S.ph[k]);return`<div class="go2"><bu
 };
 const relogio=()=>`${String(22-(S?S.h:1)).padStart(2,'0')}:${S?String((S.d*17+S.h*7)%60).padStart(2,'0'):'00'}`;
 const parede=()=>S&&(S.ph[S.wall]||S.ph[S.photo])||foto(S?S.seed:4242,430,880);
+let antes='';
 function casca(k){
-  const c=k!=='home'&&k!=='novo'&&APP[SUB[k]||k][2]?'claro':'';$('fone').className=`a-${k==='novo'?'home':k} ${c}`;$('dlg').className=c;
+  const sis=['home','novo','lock'].includes(k),c=sis?'':S.esc?'escuro':APP[SUB[k]||k][2]?'claro':'',mov=k!==antes?(sis?'subindo':antes==='home'?'abrindo':''):'';antes=k;$('fone').className=`a-${sis?'home':k} ${c} ${mov}`;$('brilho').style.opacity=S?(100-S.bri)/140:0;$('dlg').className=c;
   $('fone').style.backgroundImage=`url("${parede()}")`;const en=S?Math.round(S.en):100;
   $('st').innerHTML=`<span>${relogio()}</span><span aria-label="Bateria, igual à energia: ${en}%"><svg viewBox="0 0 18 13" fill="currentColor"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3z"/></svg><svg viewBox="0 0 30 13"><rect x=".7" y=".7" width="25" height="11.600" rx="3.500" fill="none" stroke="currentColor" stroke-width="1.300"/><rect x="2.500" y="2.500" width="${en*.214}" height="8" rx="2" fill="${en<20?'#e5484d':'currentColor'}"/><path d="M27.500 4.500v4" stroke="currentColor" stroke-width="2"/></svg> ${en}</span>`;
 }
 function render(){
   if(!S)return criar();
   const cx=$('cx'),ras=[cx?.value||'',document.activeElement===cx&&!!cx];
-  casca(tab);$('app').innerHTML=(tab==='home'?'':`<div class="topo"><button data-a="ir:${SUB[tab]||'home'}" aria-label="Voltar">${gl('volta')}</button><h1>${tab==='chat'?esc(cv):APP[SUB[tab]||tab][0]}</h1></div>`)+T[tab]();
+  casca(tab);$('app').innerHTML=(tab==='home'||tab==='lock'?'':`<div class="topo"><button data-a="ir:${SUB[tab]||'home'}" aria-label="Voltar">${gl('volta')}</button><h1>${tab==='chat'?esc(cv):APP[SUB[tab]||tab][0]}</h1></div>`)+T[tab]();
   $('dock').innerHTML=tab!=='home'?'':[['escrever','escrever','Escrever'],['grava','estudio','Gravar'],['agendar','single','Lançar'],['agendar:album','album','Álbum']].map(a=>`<button data-a="${a[0]}"><span class="ic">${gl(a[1])}</span>${a[2]}</button>`).join('');
   rodape(ras);if(tab==='spotify')grafico();
 }
@@ -567,10 +581,17 @@ function criar(){
     const s=novo({name:n,gen:$('gg').value,city:$('cc').value}),f=$('ft').files[0];if(f)try{s.ph.eu=await lerFoto(f,900);s.photo='eu'}catch(e){aviso('Não consegui abrir essa foto.')}
     S=s;tab='home';noticia('Primeiro dia','Escreva, grave, mixe e agende seu primeiro lançamento.');ok();$('app').scrollTop=0};
 }
-function avancar(n){let nv=[];for(let i=0;i<n&&!nv.length;i++)nv=dia();S.not=nv.map(t=>({t,x:S.news.find(n=>n.t===t)?.x||''}));tab='home';ok();$('app').scrollTop=0}
+function avancar(n){let nv=[];for(let i=0;i<n&&!nv.length;i++)nv=dia();S.not=nv.map(t=>({t,x:S.news.find(n=>n.t===t)?.x||''}));tab='lock';ok();$('app').scrollTop=0}
 const A={
-  ir(k){tab=k;if(k==='insta')vis='feed';if(k!=='home')S.not=S.not.filter(n=>donde(n.t)!==k);salvar();render();$('app').scrollTop=0},
+  ir(k){const o=document.activeElement?.closest?.('.apps button');if(o){const a=o.getBoundingClientRect(),f=$('fone').getBoundingClientRect();$('app').style.transformOrigin=`${a.x+a.width/2-f.x}px ${a.y+a.height/2-f.y}px`}tab=k;if(k==='insta')vis='feed';if(k!=='home'&&k!=='lock')S.not=S.not.filter(n=>donde(n.t)!==k);salvar();render();$('app').scrollTop=0},
   pag(i){const e=document.querySelector('.pgs');e.scrollTo({left:i*e.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
+  painel(){
+    if(!S)return;const m=som&&S.songs.find(m=>m.id===som.id);
+    jan(`<h2>Painel rápido</h2><div class="pn"><button data-q="esc" aria-pressed="${!!S.esc}">Modo escuro</button><button data-q="lock">Bloquear tela</button><button data-q="mus">${m?`${som.on?'Pausar':'Tocar'}<br><small>${esc(m.t)}</small>`:'Nada tocando'}</button><button data-q="aj">Ajustes</button></div><label for="br">Brilho</label><input type="range" id="br" min="35" max="100" value="${S.bri}"><label for="vo">Volume da música</label><input type="range" id="vo" min="0" max="100" value="${S.vol}"><p class="m">Bateria em ${Math.round(S.en)}%. Ela mostra a sua energia: dormir e descansar recarregam.</p>`,[['Fechar']]);
+    $('br').oninput=e=>{S.bri=+e.target.value;$('brilho').style.opacity=(100-S.bri)/140;salvar()};$('vo').oninput=e=>{S.vol=+e.target.value;if(som)som.g.gain.value=S.vol/250;salvar()};
+    const f={esc(){S.esc=S.esc?0:1;ok();A.painel()},lock(){$('dlg').close();A.ir('lock')},mus(){if(som){pausa();A.painel()}},aj(){A.menu()}};
+    $('dlg').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>f[b.dataset.q]());
+  },
   limpar(){S.not=[];ok()},
   grava(){const l=S.songs.filter(m=>m.st==='escrita'||m.st==='gravada');if(!l.length)return aviso('Nada para gravar. Escreva uma música antes.');jan(`<h2>Gravar</h2>${l.map(m=>`<button class="r" data-g="${m.id}">${img(capaM(m))}<div>${esc(m.t)}<small>${EST[m.st]}</small></div><span>${m.st==='escrita'?'Gravar':'Mixar'}</span></button>`).join('')}`,[VT]);$('dlg').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const m=l.find(m=>m.id==b.dataset.g);m.st==='escrita'?A.gravar(m):A.mixar(m)})},
   cofre(k){const g=k==='g',mx=Math.floor(Math.max(0,g?S.cash:S.cofre));jan(`<h2>${g?'Guardar':'Resgatar'}</h2><label for="vl">Valor (até ${rs(mx)})</label><input id="vl" type="number" inputmode="numeric" min="1" max="${mx}">`,[VT,['Confirmar',()=>{const v=Math.floor(+$('vl').value);if(!(v>0&&v<=mx))return aviso('Valor inválido.');S.cofre+=g?v:-v;lanc(g?-v:v,g?'Enviado para a reserva':'Resgate da reserva');ok('Feito.')},'p']])},
@@ -633,8 +654,14 @@ const A={
   imp(){return jan('<h2>Carregar carreira</h2><label for="cd">Cole o código</label><textarea id="cd" rows="5"></textarea>',[VT,['Carregar',()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($('cd').value.trim()))),(k,v)=>typeof v==='string'&&k!=='letra'&&k!=='gen'?v.replace(/[<>]/g,''):v);if(s.v!==2||!s.riv.length||!GEN.includes(s.gen))throw 0;S=migra(s);tab='home';ok('Carreira carregada.')}catch(e){return aviso('Esse código não funcionou.')}},'p']])}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(!S&&b.dataset.a!=='imp'))return;const[a,i]=b.dataset.a.split(':');A[a](i)});
+{let g=null;const f=$('fone');
+f.addEventListener('pointerdown',e=>{const r=f.getBoundingClientRect();g={x:e.clientX-r.x,y:e.clientY-r.y,h:r.height}});
+f.addEventListener('pointercancel',()=>{if(g&&g.y<g.h-46&&!(tab==='lock'))g=null});
+const fim=(x,y)=>{if(!g||!S)return;const r=f.getBoundingClientRect(),dx=x-r.x-g.x,dy=y-r.y-g.y,a=g;g=null;
+  if(dy<-60&&Math.abs(dx)<90&&(tab==='lock'||a.y>a.h-46)&&tab!=='home')A.ir('home');else if(a.x<26&&dx>70&&Math.abs(dy)<60&&!['home','lock'].includes(tab))A.ir(SUB[tab]||'home');else if(a.y<44&&dy>60)A.painel()};
+f.addEventListener('pointerup',e=>fim(e.clientX,e.clientY));f.addEventListener('touchend',e=>{const t=e.changedTouches[0];fim(t.clientX,t.clientY)},{passive:true})}
 window.claude?.hot?.snapshot(()=>({S,tab}));
-function inicio(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d?.S)S=d.S;if(S)migra(S);if(d?.tab&&T[d.tab]&&!SUB[d.tab])tab=d.tab;render()}
+function inicio(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d?.S)S=d.S;if(S)migra(S);tab=d?.tab&&T[d.tab]&&!SUB[d.tab]?d.tab:'lock';render()}
 window.claude?.hot?.ready?window.claude.hot.ready(inicio):inicio(window.claude?.hot?.data);
 </script>
 </body>
