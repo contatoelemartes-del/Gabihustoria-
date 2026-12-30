@@ -123,6 +123,7 @@ input[type=range]{padding:0!important;border:0!important;background:none!importa
 <div id="corpo"><div id="fone" class="a-home"><button id="st" data-a="painel" aria-label="Abrir painel rápido"></button><main id="app"></main><div id="dock" class="dock"></div><button id="barra" data-a="ir:home" aria-label="Tela inicial"></button><div id="brilho"></div></div></div>
 <dialog id="dlg"></dialog>
 <div id="av" role="status"></div>
+<script src="retratos.js"></script>
 <script>
 const $=i=>document.getElementById(i),KEY='refrao.v2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -401,7 +402,7 @@ const VART=['Dia inteiro de ensaio. Banda afiada.','Voltei a escrever à mão. O
 const PES=[...Object.keys(NUC),...FAM.map(f=>f[0]),...RIV];
 const hx=(n,k=0)=>{let h=2166136261^k*7919;for(const c of n)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const nome=n=>NUC[n]?NUC[n][0]:n;
-const RETRATO={}; // fotos de pessoas inventadas entram aqui
+const RETRATO=window.RETRATOS||{}; // rostos gerados por IA, só de pessoas inventadas (retratos.js)
 const ritmo=n=>NUC[n]?NUC[n][2]:3+hx(n)%4;
 function posts(n,q=9){ // a mesma pessoa publica em dias fixos; a história anda com o calendário
   const g=ritmo(n),a=hx(n)%g,i=PES.indexOf(n),l=[];
