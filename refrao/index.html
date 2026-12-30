@@ -93,6 +93,8 @@ dialog h2{margin-top:0;font-size:23px}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pn button{min-height:68px;border-radius:20px;text-align:left}.pn [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 input[type=range]{padding:0!important;border:0!important;background:none!important;accent-color:var(--az)}
 @media(prefers-reduced-motion:no-preference){.abrindo #app,.abrindo #dock{animation:ab .26s cubic-bezier(.2,.8,.2,1)}@keyframes ab{from{transform:scale(.55);opacity:0;border-radius:40px}}.subindo #app{animation:sb .24s ease-out}@keyframes sb{from{transform:translateY(26px);opacity:0}}}
+.txt{aspect-ratio:5/4;display:grid;place-items:center;padding:22px;color:#fff;font-size:22px;line-height:1.3;font-weight:600;text-align:center;overflow-wrap:anywhere;overflow:hidden;margin-top:12px}.txt.pq{font-size:14px;padding:10px;border-radius:12px;margin:0;aspect-ratio:1}
+.nm{display:flex;gap:12px;align-items:center;flex:1;background:none;border:0;padding:0;text-align:left}.nm small{display:block;font-weight:400}.pf .go2{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.pf .go2 button{padding:9px 6px}.pf img.ava{object-fit:cover}
 /* apps por dentro */
 .pgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -18px 0;scrollbar-width:none}.pgs .apps{flex:0 0 100%;scroll-snap-align:start;padding:8px 18px;margin:0;align-content:start}
 .pts{display:flex;justify-content:center;gap:8px;margin-top:8px}.pts button{background:#15161acc;border:0;color:#fff;font-size:14px;padding:6px 16px;border-radius:22px}
@@ -267,7 +269,8 @@ const PERG=[
  ['O dinheiro mudou você?',[['Que dinheiro?',3,'brinca sobre dinheiro na música'],['Mudou os problemas',3,'faz desabafo sincero sobre fama'],['Não falo disso',0,'evita falar de dinheiro']]],
  ['Qual é o maior sonho agora?',[['Lotar um estádio',2,'mira os estádios'],['Viver disso com paz',3,'emociona ao falar de saúde mental'],['Uma carreira fora do país',2,'planeja carreira internacional']]]];
 function migra(s){
-  const p={ig:[],tl:[],dm:{},camp:[],pub:[],not:[],cofre:0,wall:null,st:[],cur:{},bio:'',ct:{},pro:[],lj:0,ins:{},tro:[],lar:0,eq:{},ator:12,tes:null,papel:null,esc:0,bri:100,vol:70,ia:1,tseg:Math.round(s.seg*.4),tw:0};for(const k in p)if(!(k in s))s[k]=p[k];
+  const p={ig:[],tl:[],dm:{},camp:[],pub:[],not:[],cofre:0,wall:null,st:[],cur:{},bio:'',ct:{},pro:[],lj:0,ins:{},tro:[],lar:0,eq:{},ator:12,tes:null,papel:null,esc:0,bri:100,vol:70,ia:1,sg:null,cm:{},tseg:Math.round(s.seg*.4),tw:0};for(const k in p)if(!(k in s))s[k]=p[k];
+  if(!s.sg){s.sg={};['Mãe','Bia Kessler, produtora','Lucas','Pri','Duda Beat','Marina Sena','Olivia Rodrigo','Lívia Sarmento','Caio Brandt'].forEach(n=>s.sg[n]=1)}
   if(!s.ct['Mãe']){s.ct={'Mãe':{ms:[{t:'Filha, já comeu? Me conta como foi o dia.',h:'08:12'}],novo:1,ult:-9},'Bia Kessler, produtora':{ms:[{t:'Oi! Sou a Bia, produzo aqui do meu quarto. Quando quiser saber o próximo passo, me pergunta.',h:'08:40'}],novo:1,ult:-9},'Grupo: Amigos da rua':{ms:[{t:'Pri: sexta tem bar, hein',h:'09:03'}],novo:0,ult:-9}}}
   if(!s.fv){s.fv=1;s.riv=s.riv.map(r=>({...rival(r.b),k:r.k}));s.chart=[]}
   return s;
@@ -276,6 +279,7 @@ const tuita=(w,t,l,f)=>{S.tl.unshift({w,t,l:Math.round(l),f:f||0,d:S.d});S.tl.le
 const ultima=()=>S.songs.filter(m=>m.st==='lancada').sort((a,b)=>b.rd-a.rd)[0];
 function comentar(){
   const c=['cada foto um surto','volta pra minha cidade','quando sai música nova?','a legenda sou eu','orgulho de acompanhar desde o começo','esse look, socorro'].sort(()=>Math.random()-.5).slice(0,lim(Math.floor(Math.log10(S.seg+1)),1,4)).map(t=>[pick(FA),t]);
+  if(Math.random()<.6){const n=pick(Object.keys(NUC));c.unshift([nome(n),pick(n==='Mãe'?['Linda da mãe!','Já jantou?']:['Arrasou!','Eu estava lá quando isso começou.','Cadê meu crédito?'])])}
   for(const n in S.dm)if(S.dm[n].af>=40&&Math.random()<.3){c.unshift([n,pick(['Linda!','Que fase, hein?','Saudade de você.','Tá demais isso.'])]);break}
   return c;
 }
@@ -314,7 +318,8 @@ function vida(nv){
   if(S.rel.some(r=>r.out&&r.d===S.d)){recado('Mãe','Acordei cedo só para ouvir. Que orgulho, filha.');recado('Grupo: Amigos da rua','Pri: SAIU! Já mandei para todo mundo do trabalho')}
   else if(S.cash<0&&S.d%9===0)recado('Mãe','Está precisando de alguma coisa? Fala a verdade.');
   else if(Math.random()<.05)recado('Bia Kessler, produtora',passo());
-  if(S.st.length>12)S.st.splice(12);S.st.forEach(s=>{if(S.d-s.d>0&&s.ph){delete S.ph[s.ph];s.ph=null}});for(const k in S.cur)if(S.d-parseInt(k)>8)delete S.cur[k];
+  if(S.st.length>12)S.st.splice(12);S.st.forEach(s=>{if(S.d-s.d>0&&s.ph){delete S.ph[s.ph];s.ph=null}});for(const k in S.cur)if(S.d-parseInt(k)>60)delete S.cur[k];for(const k in S.cm)if(S.d-parseInt(k)>60)delete S.cm[k];
+  for(const n of['Lucas','Pri'])if(posts(n,1)[0]?.d===S.d&&Math.random()<.3)recado(n,posts(n,1)[0].leg);
   for(const n in S.dm){const c=S.dm[n];if(c.pend&&c.pend.d<=S.d)responde(n,nv);if(S.d-c.ult>45)c.af=Math.max(0,c.af-.15)}
   if(Math.random()<.035){const o=FAM.filter(f=>fama()>f[1]&&!(S.dm[f[0]]&&S.dm[f[0]].ms.length));if(o.length){const n=pick(o)[0],c=dmDe(n),u=ultima();c.af=10;c.novo=1;c.ult=S.d;c.ms.push({t:u?`Oi! Descobri "${u.t}" hoje e não paro de ouvir. Parabéns.`:'Oi! Seu nome apareceu para mim e fui atrás. Gostei muito.',d:S.d});nv.push(`${n} mandou uma DM`)}}
   if(data(S.d).getDay()===1||!S.camp.length){S.camp=S.camp.filter(c=>c.ate>S.d);while(S.camp.length<4)S.camp.push(novaCamp())}
@@ -343,8 +348,8 @@ function entrevista(o){
     return jan(`<h2>${esc(o.de)}</h2><p class="m">Pergunta ${i+1} de 3</p><h3>${qs[i][0]}</h3><div style="margin-top:14px">${qs[i][1].map((a,j)=>`<button class="r" data-r="${j}"><div>${a[0]}</div></button>`).join('')}</div>`,[]),$('dlg').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const a=qs[i][1][b.dataset.r],v=typeof a[1]==='function'?a[1]():a[1];pts+=v;if(!man||Math.random()<.5)man=a[2];vai(i+1)}),false};
   return vai(0);
 }
-const ini=n=>`<span class="ava" style="background-image:url('${foto(n.length*977+n.charCodeAt(0)*31+n.charCodeAt(1),96,96)}')">${esc(n.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span>`;
-const minha=()=>S.photo&&S.ph[S.photo]?`<img class="ava" src="${esc(S.ph[S.photo])}" alt="">`:ini(S.name+' ');
+const ini=n=>{n=n.trim();const f=fotoDe(n);return f?`<img class="ava" src="${esc(f)}" alt="">`:`<span class="ava" style="background:hsl(${hx(n)%360} 34% 36%)">${esc(nome(n).split(' ').map(x=>x[0]).slice(0,2).join(''))}</span>`};
+const minha=()=>S.photo&&S.ph[S.photo]?`<img class="ava" src="${esc(S.ph[S.photo])}" alt="">`:ini(S.name);
 const SOC={
 insta:flagra,
 twitter(){return`<div class="kp"><div><b>${num(S.tseg)}</b><small>seguidores</small></div></div><label for="tw">O que está acontecendo?</label><textarea id="tw" rows="2" maxlength="280"></textarea><button class="p" data-a="tuitar" style="margin-top:10px">Publicar</button>
@@ -386,28 +391,66 @@ function verbete(){
   <img class="cap" src="${esc(S.ph[S.photo]||capaR(u))}" alt=""><h2>Carreira</h2><p>${S.job?'Concilia a música com o trabalho em uma loja.':'Vive exclusivamente de música.'} ${S.label?`Tem contrato com a ${esc(S.label.n)}.`:'Atua de forma independente.'} ${S.best<=50?`Sua melhor posição no Top 50 é o ${S.best}º lugar.`:'Ainda não entrou no Top 50.'} ${S.lot?`Esgotou ${S.lot} ${S.lot>1?'shows':'show'}.`:''} ${fe.length?`Gravou com ${esc(fe.join(', '))}.`:''}</p>
   <h2>Discografia</h2>${ro.map(r=>lin('',esc(r.t),`${r.type}, ${data(r.d).getFullYear()}`,`Crítica ${r.nota.toLocaleString('pt-BR')}`)).join('')}<h2>Prêmios</h2><p>${g.length?g.map(t=>`${esc(t.n)} (${data(t.d).getFullYear()})`).join(', ')+'.':'Nenhum prêmio registrado.'}</p>`;
 }
+/* ---------- pessoas com vida própria ---------- */
+const NUC={
+'Mãe':['Tereza','Costureira. Mãe com orgulho. Café a qualquer hora.',6,['Comecei o curso de modelagem. Sou a mais velha da turma e a mais adiantada.','O pé de manjericão finalmente pegou.','Primeira peça do curso pronta. Torta, mas minha.','Domingo teve lasanha para onze pessoas.','A máquina de costura quebrou bem na semana da entrega.','Seu Antônio consertou a máquina e não quis cobrar. Paguei com bolo.','Vendi três saias na feira do bairro!','Dor nas costas, mas a encomenda saiu.','Voltei a caminhar na praça com a Neide.','A professora pediu para usar minha peça de exemplo.','Pintei a cozinha de amarelo. Ninguém acreditou.','Encomenda grande: doze vestidos de madrinha.','Entreguei os doze vestidos. Dormi dez horas.','Formatura do curso. Usei a roupa que eu mesma fiz.']],
+'Bia Kessler, produtora':['Bia Kessler','Produtora. Gravo gente boa num quarto pequeno.',5,['Compressor novo. Meu cartão chora, meus ouvidos agradecem.','Doze horas mixando a mesma caixa de bateria.','Meu gato deitou no teclado e o acorde ficou melhor.','Procurando uma sala maior. Aluguel está de rir.','Aula de produção para meninas da escola aqui da rua.','Visitei uma sala com pé-direito alto. Me apaixonei.','O dono da sala aceitou meu preço!','Pintando parede e pendurando painel acústico.','Primeiro dia no estúdio novo. Cheira a tinta e sonho.','Vizinho reclamou do grave. Ele tem razão.','Uma faixa que produzi tocou no mercado. Gritei no corredor.','Três dias sem ouvir música nenhuma. Recomendo.','Fechei a agenda do mês. Nem acredito.','Um ano vivendo só de som.']],
+'Lucas':['Lucas Prado','Entrego comida e opinião não solicitada.',5,['Adotei um cachorro. O nome é Boleto porque sempre volta.','Boleto comeu meu tênis esquerdo.','Entrei na academia. Volto a falar disso nunca mais.','Fui a três entrevistas esta semana.','Passei na entrevista! Auxiliar de técnico de som!','Primeiro dia: enrolei cabo por seis horas.','Descobri que existe jeito certo de enrolar cabo.','Boleto fez amizade com o carteiro.','Montei meu primeiro palco. Ninguém caiu.','Minha avó fez 80 anos e dançou mais que eu.','Operei o som de um show inteiro sozinho.','Comprei um tênis. Escondi do Boleto.','Me chamaram para uma turnê de duas semanas!','Voltei da estrada. Saudade da minha cama e do cachorro.']],
+'Pri':['Pri Damasceno','Enfermagem, brechó e samba.',4,['Plantão de doze horas. Meus pés pediram demissão.','Achei uma jaqueta dos anos 80 por vinte reais.','Prova de anatomia amanhã. Rezem.','Passei em anatomia!','Comecei a vender as peças do brechó pela internet.','Primeira venda para outro estado!','Roda de samba curou minha semana.','Cortei o cabelo sozinha às duas da manhã. Ficou bom, juro.','Estágio novo, na pediatria.','Uma paciente de seis anos me deu um desenho. Fim.','Brechó fez cem vendas.','Virada estudando com a Bia do 302. Café demais.','Último semestre. Já posso chorar?','Marquei a data da formatura. Vocês todos vão.']]};
+const VART=['Dia inteiro de ensaio. Banda afiada.','Voltei a escrever à mão. O caderno agradece.','Passagem de som com vento contra.','Folga. Fiz pão e deu certo.','Testando figurino novo.','Escolhendo as fotos do próximo trabalho.','Arrumando a mala de novo.','Fui ver o pôr do sol e esqueci o celular em casa.','Aula de canto depois de uma semana parada.','Refizemos o arranjo inteiro. Ficou melhor.','Comprei um disco usado só pela capa.','Reunião boa, café ruim.','Último ensaio antes da estrada.','Hoje eu só queria agradecer.','Sessão de estúdio que virou a noite.','Li um livro inteiro no avião.'];
+const PES=[...Object.keys(NUC),...FAM.map(f=>f[0]),...RIV];
+const hx=(n,k=0)=>{let h=2166136261^k*7919;for(const c of n)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const nome=n=>NUC[n]?NUC[n][0]:n;
+const RETRATO={}; // fotos de pessoas inventadas entram aqui
+const ritmo=n=>NUC[n]?NUC[n][2]:3+hx(n)%4;
+function posts(n,q=9){ // a mesma pessoa publica em dias fixos; a história anda com o calendário
+  const g=ritmo(n),a=hx(n)%g,i=PES.indexOf(n),l=[];
+  for(let d=S.d-((S.d+a)%g);l.length<q&&d>-30;d-=g){const x=Math.floor((d+a)/g),b=NUC[n]?.[3];
+    const t=b&&x>=0&&x<b.length?b[x]:VART[(hx(n)+Math.abs(x)*5)%VART.length];
+    l.push({w:n,d,k:`${d}_${i}`,leg:t,li:Math.round((fam(n)?fam(n)[1]*.3:NUC[n]?40:7e3)*(.6+hx(n,x+99)%80/100))})}
+  return l;
+}
+const achaPost=k=>{const[d,i]=k.split('_'),n=PES[+i];return n&&posts(n,30).find(p=>p.k===k)};
+const seguidos=()=>PES.filter(n=>S.sg[n]);
+function rotina(n){
+  const h=22-S.h,w=data(S.d).getDay(),u=w>0&&w<6,x=hx(n,S.d)%4;
+  if(n==='Mãe')return h<18?'na máquina de costura':'em casa, vendo televisão';
+  if(n==='Pri')return u&&h<19?'no estágio':x?'em casa, estudando':'na roda de samba';
+  if(n==='Lucas')return u&&h<18?'trabalhando':'passeando com o Boleto';
+  if(NUC[n])return h<21?'no estúdio':'em casa';
+  return['em ensaio','viajando a trabalho','no estúdio','de folga'][x];
+}
+const fotoDe=n=>S?.ph['ct:'+n]||RETRATO[n];
+const cartao=(t,s,c='')=>`<div class="txt ${c}" style="background:${['#7a4b12','#3e5c4a','#5a3a5e','#8a3f2b','#2f4a63','#5f5a2a'][s%6]}"><span>${esc(t)}</span></div>`;
+const postDe=(p,q)=>{const c=S.cm[p.k];return`<article class="po"><div class="q">${q?'':`<button class="nm" data-a="pes:${esc(p.w)}">${ini(p.w)}<span><b>${esc(nome(p.w))}</b><small>${dt(p.d)}</small></span></button>`}${q?`<div><small>${dt(p.d)}</small></div>`:''}<button class="re" data-a="amei:${p.k}" aria-pressed="${!!S.cur[p.k]}">${S.cur[p.k]?'Você amou':'Amei'} ${num(p.li+(S.cur[p.k]?1:0))}</button></div>${cartao(p.leg,hx(p.w))}${c?`<p><b>${esc(S.name)}</b> ${esc(c)}</p>`:`<p><button class="mini" data-a="coment:${p.k}">Comentar</button></p>`}</article>`};
+let pv='',deOnde='insta';
+function pessoa(){
+  const n=pv,f=fam(n),b=NUC[n],l=posts(n),a=f?dmDe(n).af:0;
+  return`<div class="pf">${ini(n)}<h2>${esc(nome(n))}</h2><p>${esc(b?b[1]:f?`${f[3]}. Perfil fictício no jogo.`:'Artista. Novidades por aqui.')}</p><p class="m"><b>${num(b?180+hx(n)%500:f?f[1]*8:2e4+hx(n)%4e5)}</b> seguidores. Agora: ${rotina(n)}.</p>${f?barra('Amizade',a,Math.round(a)):''}
+  <div class="go2"><button class="${S.sg[n]?'':'p'}" data-a="seguir:${esc(n)}">${S.sg[n]?'Seguindo':'Seguir'}</button>${b||f?`<button data-a="dm:${esc(n)}">Mensagem</button>`:''}<button data-a="fct:${esc(n)}">Trocar foto</button></div></div>${l.map(p=>postDe(p,1)).join('')}${f?`<p class="m">${FIC}</p>`:''}`;
+}
 /* ---------- apps por dentro ---------- */
 let vis='feed',cv='',som=null;
-const SUB={chat:'dms',player:'spotify'};
-const LEG=['Ensaio até tarde, café requentado.','Hoje o estúdio foi quintal.','Saudade de palco.','Caderno novo, ideia velha.','Domingo de sofá e disco.','Passagem de som.','Tem coisa vindo aí.','Dia de estrada.','Aprendi um acorde novo e não paro.','Casa cheia, coração também.'];
+const SUB={pessoa:'insta',chat:'dms',player:'spotify'};
+
 const hora=()=>relogio();
-function feed(){ // muda a cada dia, igual para o dia todo
-  const l=[],n=FAM.map(f=>f[0]).concat(RIV);
-  for(let i=0;i<8;i++){const d=S.d-(i>>1),x=Math.abs(Math.floor(Math.sin(d*91.7+i*37.3+S.seed)*1e5));const w=n[x%n.length];if(!l.some(p=>p.w===w))l.push({w,k:`${d}_${i}`,d,leg:LEG[(x>>3)%LEG.length],seed:x+7,li:Math.round((fam(w)?fam(w)[1]*.4:9e3)*(1+x%5/4))})}
-  return S.ig.slice(0,3).map((p,i)=>({eu:i,d:p.d})).concat(l).sort((a,b)=>b.d-a.d);
+function feed(){
+  return S.ig.slice(0,4).map((p,i)=>({eu:i,d:p.d})).concat(seguidos().flatMap(n=>posts(n,3))).sort((a,b)=>b.d-a.d).slice(0,24);
 }
 const coments=(p,i)=>p.c.map((c,j)=>`<p><b>${esc(c[0])}</b> ${esc(c[1])}${c[2]?`<br><span class="m"><b>${esc(S.name)}</b> ${esc(c[2])}</span>`:` <button class="mini" data-a="resp:${i}_${j}">Responder</button>`}</p>`).join('');
-const postMeu=(p,i)=>`<article class="po"><img src="${esc(p.ph&&S.ph[p.ph]||foto(p.seed,420,420))}" alt="Foto do post"><div class="q">${minha()}<div><b>${esc(S.name)}</b><small>${esc(p.tipo)}, ${dt(p.d)}</small></div><span class="re">${num(p.li)} amaram</span></div>${p.leg?`<p class="lg">${esc(p.leg)}</p>`:''}${coments(p,i)}</article>`;
+const postMeu=(p,i)=>`<article class="po">${p.ph&&S.ph[p.ph]?`<img src="${esc(S.ph[p.ph])}" alt="Foto do post">`:cartao(p.leg||p.tipo,1)}<div class="q">${minha()}<div><b>${esc(S.name)}</b><small>${esc(p.tipo)}, ${dt(p.d)}</small></div><span class="re">${num(p.li)} amaram</span></div>${p.leg&&p.ph&&S.ph[p.ph]?`<p class="lg">${esc(p.leg)}</p>`:''}${coments(p,i)}</article>`;
 function flagra(){
-  if(vis==='perfil'){return`<div class="pf">${minha()}<h2>${esc(S.name)}</h2><p>${esc(S.bio||`${S.gen}, de ${S.city}.`)}</p><p class="m"><b>${num(S.seg)}</b> seguidores, <b>${S.ig.length}</b> ${S.ig.length===1?'post':'posts'}</p><button data-a="bio">Editar bio</button></div><div class="mur">${S.ig.map((p,i)=>`<button data-a="post:${i}" aria-label="Abrir post"><img src="${esc(p.ph&&S.ph[p.ph]||foto(p.seed,420,420))}" alt=""></button>`).join('')}</div>${S.ig.length?'':'<p class="m">Publique a primeira foto.</p>'}`}
+  if(vis==='perfil'){return`<div class="pf">${minha()}<h2>${esc(S.name)}</h2><p>${esc(S.bio||`${S.gen}, de ${S.city}.`)}</p><p class="m"><b>${num(S.seg)}</b> seguidores, <b>${S.ig.length}</b> ${S.ig.length===1?'post':'posts'}</p><button data-a="bio">Editar bio</button></div><div class="mur">${S.ig.map((p,i)=>`<button data-a="post:${i}" aria-label="Abrir post">${p.ph&&S.ph[p.ph]?`<img src="${esc(S.ph[p.ph])}" alt="">`:cartao(p.leg||p.tipo,1,'pq')}</button>`).join('')}</div>${S.ig.length?'':'<p class="m">Publique a primeira foto.</p>'}`}
   if(vis==='ativ'){const a=S.ig.slice(0,8).flatMap((p,i)=>p.c.map((c,j)=>({c,i,j,d:p.d})));return`<h2>Atividade</h2>${a.map(x=>`<div class="r">${ini(x.c[0]+' ')}<div><b>${esc(x.c[0])}</b> comentou: ${esc(x.c[1])}<small>${dt(x.d)}</small></div>${x.c[2]?'<span>Respondido</span>':`<button class="mini" data-a="resp:${x.i}_${x.j}">Responder</button>`}</div>`).join('')||'<p class="m">Curtidas e comentários aparecem aqui.</p>'}`}
   const st=S.st.filter(s=>S.d-s.d<1);
-  return`<div class="sto"><button data-a="story"><i>+</i>Seu momento</button>${st.map((s,i)=>`<button data-a="vst:${i}" style="background-image:url('${esc(s.ph&&S.ph[s.ph]||foto(s.seed,240,240))}')">Você</button>`).join('')}${feed().filter(p=>p.w).slice(0,6).map(p=>`<button data-a="vse:${p.k}" style="background-image:url('${foto(p.seed+3,240,240)}')">${esc(p.w)}</button>`).join('')}</div>
-  ${feed().map(p=>'eu'in p?postMeu(S.ig[p.eu],p.eu):`<article class="po"><img src="${foto(p.seed,420,420)}" alt="Foto do post"><div class="q">${ini(p.w+' ')}<div><b>${esc(p.w)}</b><small>${dt(p.d)}</small></div><button class="re" data-a="amei:${p.k}" aria-pressed="${!!S.cur[p.k]}">${S.cur[p.k]?'Você amou':'Amei'} ${num(p.li+(S.cur[p.k]?1:0))}</button></div><p class="lg">${esc(p.leg)}</p></article>`).join('')}<p class="m">${FIC}</p>`;
+  return`<div class="sto"><button data-a="story"><i>+</i>Seu momento</button>${st.map((s,i)=>`<button data-a="vst:${i}" ${s.ph&&S.ph[s.ph]?`style="background-image:url('${esc(S.ph[s.ph])}')"`:''}>Você</button>`).join('')}${feed().filter(p=>p.w&&S.d-p.d<2).slice(0,8).map(p=>`<button data-a="vse:${p.k}" ${fotoDe(p.w)?`style="background-image:url('${esc(fotoDe(p.w))}')"`:`style="background:hsl(${hx(p.w)%360} 32% 34%)"`}>${esc(nome(p.w))}</button>`).join('')}</div>
+  ${feed().map(p=>'eu'in p?postMeu(S.ig[p.eu],p.eu):postDe(p)).join('')}<h2>Pessoas para seguir</h2>${PES.filter(n=>!S.sg[n]).slice(0,30).map(n=>lin(ini(n),esc(nome(n)),fam(n)?fam(n)[3]:'Artista','Ver','pes:'+n)).join('')}<p class="m">${FIC}</p>`;
 }
 /* conversas */
 const CT={'Mãe':{r:[[/comi|comer|almo|jant|fome/,['Tem feijão congelado aqui, vem buscar.','Miojo não é janta.']],[/show|palco/,['Vou de camiseta com a sua cara.','Me manda o endereço direitinho, com ponto de referência.']],[/dinheiro|grana|conta|aluguel/,['Não tenho muito, mas a gente dá um jeito.','Guarda um pouquinho todo mês. Pouquinho já é muito.']],[/cans|trist|mal|dif[ií]cil/,['Deita um pouco. Amanhã você resolve.','Vem para casa no domingo, faço bolo.']],[/m[uú]sica|gravei|lan[cç]/,['Mostrei para a vizinha e ela pediu de novo.','Chorei no ônibus ouvindo. O motorista perguntou se eu estava bem.']]],x:['Que bom, filha. Se cuida.','Tá bom, meu amor. Bebe água.','Seu tio mandou um abraço.','Deus te abençoe. Leva casaco.']},
 'Bia Kessler, produtora':{r:[],x:['Fechado. Me chama quando tiver guia.','Boa. Só não me manda áudio de sete minutos.','Anotado aqui.']},
+'Lucas':{r:[[/boleto|cachorro/i,['Boleto mandou um latido.','Ele está dormindo no meu tênis novo.']],[/show|palco|som/,['Se precisar de técnico, eu trabalho por pizza.','Já testou o retorno? Testa o retorno.']]],x:['Kkkkk para','Fechou','Conta mais, estou no ônibus']},
+'Pri':{r:[[/cans|doente|garganta|voz/,['Água, descanso e nada de sussurrar. Sussurro piora.','Vai dormir, é ordem da enfermagem.']],[/roupa|look|figurino/,['Tenho uma jaqueta perfeita para você. Passa aqui.']]],x:['Amiga!!','Saí do plantão agora, conta tudo','Saudade de você']},
 'Grupo: Amigos da rua':{r:[[/show|palco/,['Lucas: eu vou se tiver lista','Pri: já separei o look']],[/m[uú]sica|lan[cç]|ouv/,['Pri: no repeat aqui','Lucas: o refrão grudou, que raiva']],[/sexta|bar|sair|rol[eê]/,['Lucas: mesma mesa de sempre?','Pri: hoje eu só tomo água (mentira)']]],x:['Lucas: kkkkkk','Pri: a famosa apareceu!','Lucas: quem é essa? perdi o contato','Pri: saudade de você, sumida']}};
 const ctDe=n=>S.ct[n]||(S.ct[n]={ms:[],novo:0,ult:-9});
 function passo(){
@@ -439,7 +482,7 @@ function recado(n,t){const c=ctDe(n);c.ms.push({t,h:'08:12'});c.novo=1}
 /* ---------- IA nas conversas ---------- */
 let IA=null,iaPausa=0,iaAviso=false;
 const temIA=()=>!!IA&&!!S&&S.ia!==0&&Date.now()>iaPausa;
-const QUEM={'Mãe':'a mãe da artista: carinhosa, prática, um pouco preocupada, manda conselho, comida e notícia da família. Orgulhosa sem entender tudo do mercado da música.','Bia Kessler, produtora':'Bia Kessler, produtora musical independente: direta, bem-humorada, técnica, honesta sobre qualidade. Explica o próximo passo da carreira.','Grupo: Amigos da rua':'um grupo de amigos com Lucas (zoeiro) e Pri (animada e leal). Escreva de 1 a 3 mensagens, uma por linha, cada uma começando com "Lucas: " ou "Pri: ".'};
+const QUEM={'Lucas':'Lucas Prado, amigo de infância: zoeiro, leal, começando como técnico de som, dono do cachorro Boleto.','Pri':'Pri Damasceno, melhor amiga: estuda enfermagem, tem um brechó, ama samba, animada e sincera.','Mãe':'a mãe da artista: carinhosa, prática, um pouco preocupada, manda conselho, comida e notícia da família. Orgulhosa sem entender tudo do mercado da música.','Bia Kessler, produtora':'Bia Kessler, produtora musical independente: direta, bem-humorada, técnica, honesta sobre qualidade. Explica o próximo passo da carreira.','Grupo: Amigos da rua':'um grupo de amigos com Lucas (zoeiro) e Pri (animada e leal). Escreva de 1 a 3 mensagens, uma por linha, cada uma começando com "Lucas: " ou "Pri: ".'};
 function contexto(){
   const la=S.songs.filter(m=>m.st==='lancada').slice(0,4).map(m=>`${m.t} (${num(m.n)} streams)`),ob=S.songs.filter(m=>m.st!=='lancada').slice(0,4).map(m=>`${m.t}: ${EST[m.st].toLowerCase()}`),ag=agenda().slice(0,3).map(a=>`${a.t}, ${dt(a.d)}`);
   return`Artista: ${S.name}. Gênero: ${S.gen}. Cidade: ${S.city}. Hoje: ${dt(S.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, ${relogio()}. Fãs: ${num(S.fans)}. ${S.job?'Ainda trabalha em uma loja.':'Vive de música.'} Dinheiro: ${S.cash<0?'no vermelho':S.cash<1500?'apertado':'tranquilo'}. Energia: ${Math.round(S.en)} de 100. Lançadas: ${la.join('; ')||'nenhuma'}. Em produção: ${ob.join('; ')||'nada'}. Agenda: ${ag.join('; ')||'livre'}.`;
@@ -453,6 +496,8 @@ PERSONAGEM: ${f?`uma versão totalmente fictícia de ${n}, artista de ${f[3]}. R
 SITUAÇÃO: ${contexto()}
 
 ${m.fx?`O QUE ACONTECE NO JOGO (transmita exatamente este resultado com outras palavras, sem mudar a decisão nem os fatos): ${m.t}`:`Tom possível, ignore se não combinar com a mensagem: ${m.t}`}
+
+${n[0]==='G'&&!f?`VIDA DELES AGORA: Lucas: ${posts('Lucas',2).map(p=>p.leg).join(' ')} Pri: ${posts('Pri',2).map(p=>p.leg).join(' ')}`:`VIDA DO PERSONAGEM NO JOGO (publicações recentes, mais nova primeiro; comente se vier ao caso): ${posts(n,3).map(p=>p.leg).join(' ')} Agora está ${rotina(n)}.`}
 
 CONVERSA:
 ${h}
@@ -558,7 +603,8 @@ selos(){const l=S.songs.filter(m=>m.st==='lancada').sort((a,b)=>b.n-a.n);return`
 verbete:()=>verbete(),
 elenco(){return`${barra('Atuação',S.ator,Math.round(S.ator))}${S.papel?`<h2>Papel confirmado</h2><p>${PAPEL[S.papel.i][0]}. Grave até ${dt(S.papel.d)}.</p><button class="p" data-a="filmar">Gravar cena (${PAPEL[S.papel.i][4]} h)</button>`:''}${S.tes?`<p class="m">Resultado de ${PAPEL[S.tes.i][0]} sai em ${dt(S.tes.d)}.</p>`:''}<h2>Testes abertos</h2>${PAPEL.map((p,i)=>lin('',p[0],`${p[1]}. ${p[2]?`Pede ${num(p[2])} fãs`:'Aberto a todos'}`,rs(p[3]),S.fans>=p[2]&&!S.tes&&!S.papel?'teste:'+i:'')).join('')}<h2>Preparação</h2>${fazer([['atuar','Aula de teatro (R$ 90)','3 h',3]])}`},
 casa(){return`<h2>Moradia</h2>${LAR.map((l,i)=>lin('',l[0],l[1]?`${rs(l[1])} por mês a mais. Descanso +${l[2]}`:'Sem custo extra',S.lar===i?'<b class="bom">Você mora aqui</b>':'Mudar',S.lar===i?'':'mudar:'+i)).join('')}<h2>Compras</h2>${EQP.map(e=>lin('',e[1],e[3],S.eq[e[0]]?'<b class="bom">Seu</b>':rs(e[2]),S.eq[e[0]]?'':'compra:'+e[0])).join('')}`},
-chat(){const f=fam(cv),c=CT[cv]?ctDe(cv):dmDe(cv);return`<p class="m">${temIA()?'Respostas escritas por IA.':'Respostas prontas do jogo.'}</p>${f?`<p class="m">${NIV(c.af)}. ${FIC}</p>${barra('Amizade',c.af,Math.round(c.af))}`:''}<div class="chat">${c.ms.filter(m=>!m.rs).map((m,i)=>`<p class="${m.eu?'eu':''}">${esc(m.t)}<small>${m.h||dt(m.d||0)}${m.eu?(CT[cv]||c.ms.slice(i).some(x=>!x.eu)?', lida':', enviada'):''}</small></p>`).join('')||'<small>Mande a primeira mensagem.</small>'}${dig[cv]?'<p>digitando...</p>':''}</div>`},
+pessoa:()=>pessoa(),
+chat(){const f=fam(cv),c=CT[cv]?ctDe(cv):dmDe(cv);return`<p class="m">${temIA()?'Respostas escritas por IA.':'Respostas prontas do jogo.'}${cv[0]==='G'&&!f?'':` Agora: ${rotina(cv)}.`}</p>${cv[0]==='G'&&!f?'':`<button class="mini" data-a="pes:${esc(cv)}">Ver perfil</button>`}${f?`<p class="m">${NIV(c.af)}. ${FIC}</p>${barra('Amizade',c.af,Math.round(c.af))}`:''}<div class="chat">${c.ms.filter(m=>!m.rs).map((m,i)=>`<p class="${m.eu?'eu':''}">${esc(m.t)}<small>${m.h||dt(m.d||0)}${m.eu?(CT[cv]||c.ms.slice(i).some(x=>!x.eu)?', lida':', enviada'):''}</small></p>`).join('')||'<small>Mande a primeira mensagem.</small>'}${dig[cv]?'<p>digitando...</p>':''}</div>`},
 player(){const m=S.songs.find(m=>m.id===cv),t=som?.id===m.id;return`<div class="pl"><img class="cap" src="${capaM(m)}" alt="Capa"><h2>${esc(m.t)}</h2><p class="m">${esc(S.name)}${m.feat?', '+esc(m.feat):''}</p><div class="pgb"><u id="pg"></u></div><button class="p" data-a="pausa">${t&&som.on?'Pausar':'Tocar'}</button><h2 style="text-align:left;margin-top:28px;font-size:20px">Letra</h2>${m.letra?`<p class="letra">${esc(m.letra)}</p>`:'<p class="m" style="text-align:left">Escreva a letra no Estúdio e ela aparece aqui.</p>'}<button data-a="ver:${m.id}">Dados da faixa</button><p class="m">Base instrumental criada pelo jogo para esta faixa.</p></div>`},
 insta:()=>SOC.insta(),twitter:()=>SOC.twitter(),dms:()=>SOC.dms(),campanhas:()=>SOC.campanhas(),news:()=>SOC.noticias(),email:()=>SOC.convites(),
 banco(){const m=S.led.filter(l=>S.d-l.d<30),e=sum(m.filter(l=>l.v>0).map(l=>l.v)),s=sum(m.filter(l=>l.v<0).map(l=>l.v));
@@ -591,11 +637,12 @@ saude(){return`<h2>Corpo</h2>${barra('Energia',S.en,Math.round(S.en))}${barra('S
 carreira(){return`<h2>Emprego</h2><p>${S.job?'Atendente em loja, R$ 1.980 por mês.':'Você vive de música.'}</p><button data-a="emprego">${S.job?'Pedir demissão':'Voltar ao emprego'}</button>
   <h2>Contrato</h2>${S.label?`<p>${esc(S.label.n)}. Você fica com ${S.label.sh*100}% dos royalties. Faltam ${S.label.left} ${S.label.left>1?'lançamentos':'lançamento'} e ${rs(S.label.rec)} para quitar o adiantamento.</p>`:'<p>Independente. Você fica com 100% dos royalties, menos a parte de produtores e parcerias.</p>'}
   <h2>Marcos</h2>${MARCO.map(m=>lin('',m[1],'',S.mar.includes(m[0])?'<b class="bom">Feito</b>':'Pendente')).join('')}`},
-fotos(){const k=Object.keys(S.ph).filter(k=>S.ph[k]);return`<div class="go2"><button class="p" data-a="papel">Trocar papel de parede</button></div>${k.length?`<div class="fts">${k.reverse().map(k=>`<button data-a="fto:${k}" aria-label="Abrir foto">${img(S.ph[k])}</button>`).join('')}</div>`:'<p class="m">Suas fotos, posts e capas aparecem aqui. Elas ficam só no seu aparelho.</p>'}`}
+fotos(){const k=Object.keys(S.ph).filter(k=>S.ph[k]&&!k.startsWith('ct:'));return`<div class="go2"><button class="p" data-a="papel">Trocar papel de parede</button></div>${k.length?`<div class="fts">${k.reverse().map(k=>`<button data-a="fto:${k}" aria-label="Abrir foto">${img(S.ph[k])}</button>`).join('')}</div>`:'<p class="m">Suas fotos, posts e capas aparecem aqui. Elas ficam só no seu aparelho.</p>'}`}
 };
 const relogio=()=>`${String(22-(S?S.h:1)).padStart(2,'0')}:${S?String((S.d*17+S.h*7)%60).padStart(2,'0'):'00'}`;
 const parede=()=>S&&(S.ph[S.wall]||S.ph[S.photo])||foto(S?S.seed:4242,430,880);
 let antes='';
+const volta=()=>tab==='pessoa'?deOnde:SUB[tab]||'home';
 function casca(k){
   const sis=['home','novo','lock'].includes(k),c=sis?'':S.esc?'escuro':APP[SUB[k]||k][2]?'claro':'',mov=k!==antes?(sis?'subindo':antes==='home'?'abrindo':''):'';antes=k;$('fone').className=`a-${sis?'home':k} ${c} ${mov}`;$('brilho').style.opacity=S?(100-S.bri)/140:0;$('dlg').className=c;
   $('fone').style.backgroundImage=`url("${parede()}")`;const en=S?Math.round(S.en):100;
@@ -604,7 +651,7 @@ function casca(k){
 function render(){
   if(!S)return criar();
   const cx=$('cx'),ras=[cx?.value||'',document.activeElement===cx&&!!cx];
-  casca(tab);$('app').innerHTML=(tab==='home'||tab==='lock'?'':`<div class="topo"><button data-a="ir:${SUB[tab]||'home'}" aria-label="Voltar">${gl('volta')}</button><h1>${tab==='chat'?esc(cv):APP[SUB[tab]||tab][0]}</h1></div>`)+T[tab]();
+  casca(tab);$('app').innerHTML=(tab==='home'||tab==='lock'?'':`<div class="topo"><button data-a="ir:${volta()}" aria-label="Voltar">${gl('volta')}</button><h1>${tab==='chat'?esc(NUC[cv]?nome(cv):cv):tab==='pessoa'?'Perfil':APP[SUB[tab]||tab][0]}</h1></div>`)+T[tab]();
   $('dock').innerHTML=tab!=='home'?'':[['escrever','escrever','Escrever'],['grava','estudio','Gravar'],['agendar','single','Lançar'],['agendar:album','album','Álbum']].map(a=>`<button data-a="${a[0]}"><span class="ic">${gl(a[1])}</span>${a[2]}</button>`).join('');
   rodape(ras);if(tab==='spotify')grafico();
 }
@@ -649,8 +696,8 @@ const A={
   escrever(){if(pode(4,14))jan(`<h2>Escrever</h2><label for="tt">Título provisório</label><input id="tt" maxlength="40" autocomplete="off">${sel('gg','Gênero',GEN.map(g=>[g,g,0,g===S.gen]))}<p class="m">4 horas. O resultado depende da sua composição; dá para revisar depois.</p>`,[VT,['Escrever',()=>{const t=$('tt').value.trim();if(!t)return aviso('Dê um título.');const m=escrever(t,$('gg').value);tab='estudio';ok(`"${t}" está no papel. Composição ${Math.round(m.c)}/100.`)},'p']])},
   treinar(){if(pode(3,10))jan('<h2>Estudar e ensaiar</h2>'+sel('tr','Foco',[['comp','Composição'],['vocal','Aula de canto (R$ 80)',S.cash<80],['palco','Ensaio de palco']]),[VT,['Começar',()=>{const k=$('tr').value;usa(3,10);if(k==='vocal'){lanc(-80,'Aula de canto');S.voz=lim(S.voz+4)}const g=2.4*(1-S[k]/110);S[k]=lim(S[k]+g);ok(`+${g.toLocaleString('pt-BR',{maximumFractionDigits:1})} de evolução.`)},'p']])},
 
-  postar(lg){if(!pode(1))return;jan('<h2>Publicar no Flagra</h2><label for="fp">Foto (opcional)</label><input type="file" id="fp" accept="image/*">'+sel('pt','Conteúdo',['Trecho de música','Bastidor de estúdio','Foto do dia','Conversa com a câmera'].map(x=>[x,x]))+(S.pub.length?sel('pb','Campanha',[['','Nenhuma'],...S.pub.map(p=>[p.id,p.m])]):'')+'<label for="lg">Legenda (opcional)</label><textarea id="lg" rows="3" maxlength="300"></textarea><p class="m">Mais de 3 posts por semana cansam o público.</p>',[VT,['Publicar',async()=>{
-    const l=$('lg').value.trim(),tp=$('pt').value,pb=$('pb')?.value,f=$('fp').files[0];let k=null;if(f)try{k='i'+S.id++;S.ph[k]=await lerFoto(f,420)}catch(e){return aviso('Não consegui abrir essa foto.')}
+  postar(lg){if(!pode(1))return;jan('<h2>Publicar no Flagra</h2><label for="fp">Sua foto</label><input type="file" id="fp" accept="image/*">'+sel('pt','Conteúdo',['Trecho de música','Bastidor de estúdio','Foto do dia','Conversa com a câmera'].map(x=>[x,x]))+(S.pub.length?sel('pb','Campanha',[['','Nenhuma'],...S.pub.map(p=>[p.id,p.m])]):'')+'<label for="lg">Legenda</label><textarea id="lg" rows="3" maxlength="300"></textarea><p class="m">Sem foto, vira um post de texto.</p><p class="m">Mais de 3 posts por semana cansam o público.</p>',[VT,['Publicar',async()=>{
+    const l=$('lg').value.trim(),tp=$('pt').value,pb=$('pb')?.value,f=$('fp').files[0];if(!f&&!l)return aviso('Escolha uma foto sua ou escreva a legenda.');let k=null;if(f)try{k='i'+S.id++;S.ph[k]=await lerFoto(f,420)}catch(e){return aviso('Não consegui abrir essa foto.')}
     const r=noInsta(tp,l,k),p=pb&&S.pub.find(p=>p.id==pb);let x='';if(p){p.f++;S.ig[0].tipo='Parceria paga: '+p.m;if(p.f>=p.n){if(p.v)lanc(p.v,'Campanha: '+p.m);else S.fans*=1.02;S.pub=S.pub.filter(q=>q!==p);x=p.v?` Campanha concluída: ${rs(p.v)}.`:' Campanha concluída. +2% de fãs pelo apoio.'}}
     if(r.vir)noticia('Seu post viralizou',`Alcance de ${num(r.al)} pessoas.`);tab='insta';ok(`${r.vir?'Viralizou! ':''}Alcance: ${num(r.al)} pessoas.${x}`)},'p']]);if(lg)$('lg').value=lg},
   tuitar(){const t=$('tw').value.trim();if(!t)return aviso('Escreva alguma coisa.');const r=noTwitter(t);ok(`${r.vir?'Viralizou! ':''}${num(r.al)} visualizações.`)},
@@ -663,15 +710,19 @@ const A={
   atuar(){if(!pode(3,10))return;if(S.cash<90)return aviso('A aula custa R$ 90.');usa(3,10);lanc(-90,'Aula de teatro');S.ator=lim(S.ator+3*(1-S.ator/110));ok('Você saiu da aula ensaiando falas no ônibus.')},
   mudar(i){const l=LAR[i];jan(`<h2>${l[0]}</h2><p>${l[1]?`${rs(l[1])} por mês, com o primeiro mês pago agora.`:'Voltar não custa nada.'}</p>`,[VT,['Mudar',()=>{if(l[1]>S.cash)return aviso('Falta dinheiro para o primeiro mês.');if(l[1])lanc(-l[1],`Mudança: ${l[0]}`);S.lar=+i;ok('Casa nova.')},'p']])},
   compra(k){const e=EQP.find(e=>e[0]===k);jan(`<h2>${e[1]}</h2><p>${e[3]}.</p><p><b>${rs(e[2])}</b></p>`,[VT,['Comprar',()=>{if(e[2]>S.cash)return aviso('Saldo insuficiente.');lanc(-e[2],e[1]);S.eq[k]=1;ok('Comprado.')},'p']])},
+  pes(n){if(!PES.includes(n))return;deOnde=tab==='chat'?'dms':'insta';pv=n;tab='pessoa';salvar();render();$('app').scrollTop=0},
+  seguir(n){S.sg[n]?delete S.sg[n]:S.sg[n]=1;ok()},
+  coment(k){const p=achaPost(k);jan(`<h2>Comentar</h2><p><b>${esc(nome(p.w))}</b> ${esc(p.leg)}</p><label for="cm">Seu comentário</label><input id="cm" maxlength="160" autocomplete="off">`,[VT,['Comentar',()=>{const t=$('cm').value.trim();if(!t)return aviso('Escreva o comentário.');S.cm[k]=t;const c=S.dm[p.w];if(c&&c.af>=8)c.af=lim(c.af+.6);S.seg+=1;ok('Comentário enviado.')},'p']])},
+  fct(n){jan(`<h2>Foto de ${esc(nome(n))}</h2><label for="fk">Escolha uma foto</label><input type="file" id="fk" accept="image/*"><p class="m">Fica só no seu aparelho.</p>`,[VT,...(S.ph['ct:'+n]?[['Remover',()=>{delete S.ph['ct:'+n];ok()}]]:[]),['Salvar',async()=>{const f=$('fk').files[0];if(!f)return aviso('Escolha uma foto.');try{S.ph['ct:'+n]=await lerFoto(f,240);ok('Foto atualizada.')}catch(e){return aviso('Não consegui abrir essa foto.')}},'p']])},
   vis(k){vis=k;render();$('app').scrollTop=0},
-  amei(k){const p=feed().find(p=>p.k===k);if(S.cur[k])delete S.cur[k];else{S.cur[k]=1;const c=p&&S.dm[p.w];if(c&&c.af>=8)c.af=lim(c.af+.4)}const y=$('app').scrollTop;ok();$('app').scrollTop=y},
+  amei(k){const p=achaPost(k);if(S.cur[k])delete S.cur[k];else{S.cur[k]=1;const c=p&&S.dm[p.w];if(c&&c.af>=8)c.af=lim(c.af+.4)}const y=$('app').scrollTop;ok();$('app').scrollTop=y},
   post(i){jan(postMeu(S.ig[i],i),[['Fechar']])},
   resp(k){const[i,j]=k.split('_'),c=S.ig[i].c[j];jan(`<h2>Responder</h2><p><b>${esc(c[0])}</b> ${esc(c[1])}</p><label for="rs">Sua resposta</label><input id="rs" maxlength="160" autocomplete="off">`,[VT,['Responder',()=>{const t=$('rs').value.trim();if(!t)return aviso('Escreva a resposta.');c[2]=t;S.fans+=.5+S.fans*.0001;S.seg+=1;ok('Resposta enviada.')},'p']])},
   bio(){jan(`<h2>Editar bio</h2><label for="bi">Bio</label><textarea id="bi" rows="3" maxlength="150">${esc(S.bio)}</textarea>`,[VT,['Salvar',()=>{S.bio=$('bi').value.trim();ok()},'p']])},
   story(){jan('<h2>Seu momento</h2><p class="m">Some amanhã.</p><label for="sf">Foto (opcional)</label><input type="file" id="sf" accept="image/*"><label for="sx">Texto (opcional)</label><input id="sx" maxlength="90" autocomplete="off">',[VT,['Publicar',async()=>{const f=$('sf').files[0],t=$('sx').value.trim();if(!f&&!t)return aviso('Escolha uma foto ou escreva algo.');let k=null;if(f)try{k='s'+S.id++;S.ph[k]=await lerFoto(f,420)}catch(e){return aviso('Não consegui abrir essa foto.')}
     const n=S.st.filter(s=>s.d===S.d).length,v=Math.round(S.seg*R(.12,.35)/(1+n));S.st.unshift({ph:k,t,seed:Math.floor(R(1,1e6)),d:S.d,v});S.fans+=v*.001;S.seg+=v*.004;ok(`${num(v)} pessoas viram.`)},'p']])},
-  vst(i){const s=S.st.filter(s=>S.d-s.d<1)[i];jan(`<img class="cap" src="${esc(s.ph&&S.ph[s.ph]||foto(s.seed,420,420))}" alt="Seu momento"><h3>${esc(s.t)}</h3><p class="m">${num(s.v)} visualizações</p>`,[['Fechar']])},
-  vse(k){const p=feed().find(p=>p.k===k);jan(`<img class="cap" src="${foto(p.seed+3,420,420)}" alt="Momento"><h3>${esc(p.w)}</h3><p>${esc(LEG[p.seed%LEG.length])}</p>`,[['Fechar'],...(fam(p.w)?[['Mandar mensagem',()=>{A.dm(p.w)},'p']]:[])])},
+  vst(i){const s=S.st.filter(s=>S.d-s.d<1)[i];jan(`${s.ph&&S.ph[s.ph]?`<img class="cap" src="${esc(S.ph[s.ph])}" alt="Seu momento"><h3>${esc(s.t)}</h3>`:cartao(s.t,1)}<p class="m">${num(s.v)} visualizações</p>`,[['Fechar']])},
+  vse(k){const p=achaPost(k);if(!p)return;jan(`<div class="q">${ini(p.w)}<b>${esc(nome(p.w))}</b></div>${cartao(p.leg,hx(p.w))}`,[['Fechar'],['Ver perfil',()=>{A.pes(p.w)},'p']])},
   dm(n){cv=n;(CT[n]?ctDe(n):dmDe(n)).novo=0;tab='chat';salvar();render();$('app').scrollTop=1e6;chega(n)},
   nova(){jan(`<h2>Nova conversa</h2><p class="m">${FIC}</p>${FAM.map(a=>`<button class="r" data-n="${esc(a[0])}">${ini(a[0]+' ')}<div>${esc(a[0])}<small>${fama()<a[1]*.3&&!(S.dm[a[0]]?.af>=8)?'Ainda não conhece você':'Pode responder'}</small></div><span>${NIV(S.dm[a[0]]?.af||0)}</span></button>`).join('')}`,[VT]);$('dlg').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('dlg').close();A.dm(b.dataset.n)})},
   player(id){const m=S.songs.find(m=>m.id==id);if(som?.id!==m.id)toca(m);cv=m.id;tab='player';render();$('app').scrollTop=0},
@@ -701,12 +752,12 @@ const A={
     $('ft').onchange=async e=>{try{S.ph.eu=await lerFoto(e.target.files[0],900);S.photo='eu';$('dlg').close();ok('Foto atualizada.')}catch(e){aviso('Não consegui abrir essa foto.')}}},
   imp(){return jan('<h2>Carregar carreira</h2><label for="cd">Cole o código</label><textarea id="cd" rows="5"></textarea>',[VT,['Carregar',()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($('cd').value.trim()))),(k,v)=>typeof v==='string'&&k!=='letra'&&k!=='gen'?v.replace(/[<>]/g,''):v);if(s.v!==2||!s.riv.length||!GEN.includes(s.gen))throw 0;S=migra(s);tab='home';ok('Carreira carregada.')}catch(e){return aviso('Esse código não funcionou.')}},'p']])}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(!S&&b.dataset.a!=='imp'))return;const[a,i]=b.dataset.a.split(':');A[a](i)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(!S&&b.dataset.a!=='imp'))return;const v=b.dataset.a,x=v.indexOf(':'),a=x<0?v:v.slice(0,x),i=x<0?undefined:v.slice(x+1);A[a](i)});
 {let g=null;const f=$('fone');
 f.addEventListener('pointerdown',e=>{const r=f.getBoundingClientRect();g={x:e.clientX-r.x,y:e.clientY-r.y,h:r.height}});
 f.addEventListener('pointercancel',()=>{if(g&&g.y<g.h-46&&!(tab==='lock'))g=null});
 const fim=(x,y)=>{if(!g||!S)return;const r=f.getBoundingClientRect(),dx=x-r.x-g.x,dy=y-r.y-g.y,a=g;g=null;
-  if(dy<-60&&Math.abs(dx)<90&&(tab==='lock'||a.y>a.h-46)&&tab!=='home')A.ir('home');else if(a.x<26&&dx>70&&Math.abs(dy)<60&&!['home','lock'].includes(tab))A.ir(SUB[tab]||'home');else if(a.y<44&&dy>60)A.painel()};
+  if(dy<-60&&Math.abs(dx)<90&&(tab==='lock'||a.y>a.h-46)&&tab!=='home')A.ir('home');else if(a.x<26&&dx>70&&Math.abs(dy)<60&&!['home','lock'].includes(tab))A.ir(volta());else if(a.y<44&&dy>60)A.painel()};
 f.addEventListener('pointerup',e=>fim(e.clientX,e.clientY));f.addEventListener('touchend',e=>{const t=e.changedTouches[0];fim(t.clientX,t.clientY)},{passive:true})}
 window.claude?.hot?.snapshot(()=>({S,tab}));
 function inicio(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d?.S)S=d.S;if(S)migra(S);tab=d?.tab&&T[d.tab]&&!SUB[d.tab]?d.tab:'lock';render()}
